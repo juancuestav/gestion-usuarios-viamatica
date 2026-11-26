@@ -16,6 +16,7 @@ use Illuminate\Database\Seeder;
 class OpcionMenuSeeder extends Seeder
 {
     private const OPCIONES = [
+        ['ruta' => '/inicio', 'nombre_opcion' => 'Inicio', 'icono' => 'house', 'orden' => 10, 'roles' => [NombreRol::Administrador, NombreRol::Usuario]],
         ['ruta' => '/usuarios', 'nombre_opcion' => 'Usuarios', 'icono' => 'users', 'orden' => 30, 'roles' => [NombreRol::Administrador]],
         ['ruta' => '/mis-datos', 'nombre_opcion' => 'Mis datos', 'icono' => 'user-round', 'orden' => 50, 'roles' => [NombreRol::Usuario]],
     ];
