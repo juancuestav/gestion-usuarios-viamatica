@@ -8,6 +8,7 @@ const cargar = (importar, nombre) => lazy(() => importar().then((modulo) => ({ d
  * se descarga recién cuando se abre.
  */
 export const PANTALLAS = {
+  '/inicio': cargar(() => import('@/pages/inicio/Bienvenida'), 'Bienvenida'),
   '/usuarios': cargar(() => import('@/pages/usuarios/Usuarios'), 'Usuarios'),
   '/mis-datos': cargar(() => import('@/pages/usuarios/MisDatos'), 'MisDatos'),
 }
