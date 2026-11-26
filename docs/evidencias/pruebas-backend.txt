@@ -1,0 +1,227 @@
+
+   PASS  Tests\Unit\BaseDeCorreoTest
+  ✓ forma la base con la inicial el primer apellido y la inicial del segundo with data set "ejemplo del enunciado"
+  ✓ forma la base con la inicial el primer apellido y la inicial del segundo with data set "tildes"
+  ✓ forma la base con la inicial el primer apellido y la inicial del segundo with data set "eñe"
+  ✓ forma la base con la inicial el primer apellido y la inicial del segundo with data set "apellido compuesto con partículas"
+  ✓ forma la base con la inicial el primer apellido y la inicial del segundo with data set "partícula del"
+  ✓ forma la base con la inicial el primer apellido y la inicial del segundo with data set "un solo apellido"
+  ✓ forma la base con la inicial el primer apellido y la inicial del segundo with data set "conector y entre apellidos"
+  ✓ forma la base con la inicial el primer apellido y la inicial del segundo with data set "espacios y mayúsculas"
+  ✓ forma la base con la inicial el primer apellido y la inicial del segundo with data set "apóstrofo"
+  ✓ forma la base con la inicial el primer apellido y la inicial del segundo with data set "apellido con guion"
+  ✓ sin letras en el nombre o el apellido no hay base
+
+   PASS  Tests\Unit\NormalizarFechaCargaTest
+  ✓ lleva a formato iso las fechas aceptadas with data set " i s o"      0.01s  
+  ✓ lleva a formato iso las fechas aceptadas with data set "día/mes/año"
+  ✓ lleva a formato iso las fechas aceptadas with data set "sin ceros"
+  ✓ lleva a formato iso las fechas aceptadas with data set "con guiones"
+  ✓ lleva a formato iso las fechas aceptadas with data set "número de serie de excel"
+  ✓ deja sin cambios lo que no es una fecha valida para que la validacion lo reporte with data set "día inexistente"
+  ✓ deja sin cambios lo que no es una fecha valida para que la validacion lo reporte with data set "año de dos cifras"
+  ✓ deja sin cambios lo que no es una fecha valida para que la validacion lo reporte with data set "mes/día/año"
+  ✓ deja sin cambios lo que no es una fecha valida para que la validacion lo reporte with data set "texto"
+  ✓ deja sin cambios lo que no es una fecha valida para que la validacion lo reporte with data set "vacía"
+
+   PASS  Tests\Feature\Auth\BloqueoCuentaTest
+  ✓ el tercer intento fallido consecutivo bloquea la cuenta              0.30s  
+  ✓ con la cuenta bloqueada solo la contrasena correcta revela el bloqu… 0.03s  
+  ✓ un ingreso correcto reinicia el contador                             0.06s  
+  ✓ la contrasena correcta reinicia el contador aunque haya otra sesion… 0.04s  
+  ✓ al bloquearse la cuenta se cierra su sesion activa                   0.05s  
+  ✓ una cuenta bloqueada por fuera de la aplicacion pierde su sesion     0.03s  
+  ✓ el comando de consola desbloquea la cuenta y lo audita               0.04s  
+  ✓ el comando informa si la cuenta no existe                            0.02s  
+
+   PASS  Tests\Feature\Auth\ExpiracionSesionTest
+  ✓ la sesion expira tras treinta minutos sin actividad                  0.04s  
+  ✓ la actividad extiende la sesion                                      0.04s  
+  ✓ la sesion no dura mas de ocho horas aunque haya actividad            0.11s  
+  ✓ la extension se escribe como maximo una vez por minuto               0.04s  
+  ✓ la respuesta informa la nueva expiracion                             0.03s  
+  ✓ tras expirar se puede volver a ingresar sin conflicto                0.04s  
+  ✓ el comando de sincronizacion marca las expiradas y apaga el indicad… 0.04s  
+  ✓ el cierre conserva la hora real de expiracion                        0.03s  
+
+   PASS  Tests\Feature\Auth\InicioSesionTest
+  ✓ ingresa con su usuario y recibe la sesion en una cookie http only    0.03s  
+  ✓ ingresa con su correo sin distinguir mayusculas                      0.03s  
+  ✓ el usuario no distingue mayusculas al ingresar                       0.03s  
+  ✓ el token se guarda solo como hash                                    0.03s  
+  ✓ una contrasena incorrecta responde 401 y registra el intento         0.03s  
+  ✓ un usuario inexistente recibe la misma respuesta que una contrasena… 0.03s  
+  ✓ una cuenta eliminada no puede ingresar                               0.02s  
+  ✓ con una sesion activa un segundo ingreso responde 409 y la primera…  0.04s  
+  ✓ al forzar el ingreso se reemplaza la sesion anterior                 0.04s  
+  ✓ la sesion actual devuelve el usuario y la expiracion                 0.04s  
+  ✓ al cerrar sesion el token deja de servir                             0.03s  
+  ✓ con cookie las solicitudes que modifican datos exigen la cabecera a… 0.04s  
+  ✓ sin token responde 401                                               0.01s  
+  ✓ los campos son obligatorios                                          0.01s  
+  ✓ el exceso de intentos desde la misma ip responde 429                 0.03s  
+  ✓ las respuestas de la api llevan cabeceras de seguridad               0.01s  
+
+   PASS  Tests\Feature\Auth\RecuperacionPasswordTest
+  ✓ al solicitar con el usuario se envia un enlace de un solo uso        0.03s  
+  ✓ tambien se puede solicitar con el correo                             0.02s  
+  ✓ un identificador inexistente recibe la misma respuesta y no se envi… 0.03s  
+  ✓ con el enlace se restablece la contrasena y se cierra la sesion abi… 0.05s  
+  ✓ el restablecimiento queda auditado sin la contrasena                 0.03s  
+  ✓ el enlace es de un solo uso                                          0.03s  
+  ✓ el enlace vence a los treinta minutos                                0.02s  
+  ✓ una nueva solicitud invalida el enlace anterior                      0.03s  
+  ✓ la nueva contrasena debe cumplir las reglas y coincidir con la conf… 0.02s  
+  ✓ restablecer la contrasena no desbloquea la cuenta                    0.03s  
+
+   PASS  Tests\Feature\BienvenidaTest
+  ✓ requiere una sesion iniciada                                         0.03s  
+  ✓ en el primer ingreso muestra los datos del usuario sin sesion anter… 0.05s  
+  ✓ muestra la sesion anterior y los intentos fallidos desde entonces    0.05s  
+  ✓ solo cuenta como fallidos los intentos propios con credenciales inv… 0.05s  
+  ✓ lista como maximo los cinco intentos fallidos mas recientes          0.05s  
+  ✓ la bienvenida aparece en el menu de ambos roles                      0.06s  
+
+   PASS  Tests\Feature\CargaMasivaTest
+  ✓ solo un administrador puede cargar usuarios                          0.05s  
+  ✓ crea los usuarios de un csv de excel en espanol                      0.06s  
+  ✓ reporta los errores de cada fila sin afectar a las demas             0.06s  
+  ✓ reprocesar el mismo archivo no duplica usuarios                      0.06s  
+  ✓ una identificacion repetida en el mismo archivo se crea una sola ve… 0.05s  
+  ✓ un usuario ya registrado con otra identificacion es un error de la…  0.05s  
+  ✓ acepta xlsx con fechas e identificaciones numericas                  0.07s  
+  ✓ convierte a utf8 un csv guardado en windows 1252                     0.05s  
+  ✓ rechaza el archivo completo si faltan columnas                       0.04s  
+  ✓ rechaza el archivo completo si supera el maximo de filas             0.04s  
+  ✓ rechaza un archivo sin filas o de otro tipo                          0.05s  
+  ✓ audita el resumen de la carga sin contrasenas                        0.05s  
+
+   PASS  Tests\Feature\DashboardTest
+  ✓ solo los administradores ven el dashboard                            0.05s  
+  ✓ cuenta las cuentas por estado y las eliminadas                       0.05s  
+  ✓ cuenta las sesiones activas de hoy y de la semana en hora local      0.06s  
+  ✓ cuenta solo los intentos fallidos de hoy y de la semana              0.05s  
+  ✓ sin datos los indicadores valen cero                                 0.04s  
+  ✓ el dashboard aparece solo en el menu del administrador               0.06s  
+  ✓ el numero de consultas no depende de la cantidad de datos            0.06s  
+
+   PASS  Tests\Feature\DatosDemostracionTest
+  ✓ crea las cuentas de demostracion con los correos del enunciado       0.24s  
+  ✓ las credenciales documentadas permiten ingresar                      0.28s  
+  ✓ genera historial cerrado de los ultimos catorce dias                 0.34s  
+  ✓ ejecutar la siembra otra vez no duplica datos                        0.39s  
+
+   PASS  Tests\Feature\FormatoDeErrorTest
+  ✓ una ruta inexistente responde 404 con el formato comun               0.02s  
+  ✓ un error de validacion responde 422 con los errores por campo en es… 0.02s  
+  ✓ una excepcion no controlada responde 500 sin exponer detalles        0.02s  
+  ✓ una excepcion de negocio usa su estado codigo y datos                0.02s  
+  ✓ sin sesion responde 401                                              0.02s  
+  ✓ sin permiso responde 403                                             0.02s  
+  ✓ el exceso de solicitudes responde 429 con retry after                0.02s  
+  ✓ una violacion de unicidad de la base se responde como 422 del campo  0.02s  
+  ✓ cada respuesta lleva un identificador que coincide con la referenci… 0.02s  
+  ✓ se respeta el identificador enviado por el proxy                     0.02s  
+
+   PASS  Tests\Feature\MenuTest
+  ✓ el administrador recibe las opciones de su rol                       0.07s  
+  ✓ el usuario comun recibe solo las opciones de su rol                  0.08s  
+  ✓ el menu se arma desde la base de datos en el orden definido          0.07s  
+  ✓ un usuario con dos roles recibe cada opcion una sola vez             0.06s  
+  ✓ el seeder del menu se puede ejecutar varias veces                    0.05s  
+  ✓ sin sesion responde 401                                              0.05s  
+
+   PASS  Tests\Feature\SaludTest
+  ✓ la aplicacion responde el chequeo de salud                           0.02s  
+
+   PASS  Tests\Feature\Usuarios\AccionesAdministrativasTest
+  ✓ el administrador desbloquea a un usuario comun                       0.10s  
+  ✓ desbloquear una cuenta que no esta bloqueada responde 409            0.07s  
+  ✓ un administrador no desbloquea a otro administrador                  0.05s  
+  ✓ un usuario comun no puede desbloquear ni revocar                     0.05s  
+  ✓ el administrador revoca la sesion activa de un usuario               0.08s  
+  ✓ revocar cuando no hay sesion activa responde 409                     0.07s  
+  ✓ un administrador no revoca la sesion de otro administrador           0.07s  
+  ✓ el listado informa que acciones permite cada fila                    0.09s  
+
+   PASS  Tests\Feature\Usuarios\DatosPropiosTest
+  ✓ el usuario comun ve sus propios datos y sus permisos                 0.09s  
+  ✓ edita sus datos personales                                           0.07s  
+  ✓ los campos no permitidos se ignoran                                  0.08s  
+  ✓ cambia su contrasena con la actual y conserva su sesion              0.10s  
+  ✓ para cambiar su contrasena debe ingresar la actual                   0.07s  
+  ✓ la nueva contrasena cumple las reglas                                0.07s  
+  ✓ el administrador edita su propia cuenta con las reglas del propieta… 0.09s  
+
+   PASS  Tests\Feature\Usuarios\GestionUsuariosTest
+  ✓ el administrador crea un usuario comun con el correo generado        0.08s  
+  ✓ un homonimo recibe el correo con sufijo numerico                     0.10s  
+  ✓ aplica las reglas de negocio with data set "usuario corto"           0.07s  
+  ✓ aplica las reglas de negocio with data set "usuario largo"           0.07s  
+  ✓ aplica las reglas de negocio with data set "usuario con símbolo"     0.07s  
+  ✓ aplica las reglas de negocio with data set "usuario sin mayúscula"   0.07s  
+  ✓ aplica las reglas de negocio with data set "usuario sin número"      0.08s  
+  ✓ aplica las reglas de negocio with data set "contraseña corta"        0.07s  
+  ✓ aplica las reglas de negocio with data set "contraseña sin mayúscul… 0.05s  
+  ✓ aplica las reglas de negocio with data set "contraseña sin signo"    0.08s  
+  ✓ aplica las reglas de negocio with data set "contraseña con espacio"  0.08s  
+  ✓ aplica las reglas de negocio with data set "identificación de 9 díg… 0.07s  
+  ✓ aplica las reglas de negocio with data set "identificación con letr… 0.07s  
+  ✓ aplica las reglas de negocio with data set "identificación con cuat… 0.07s  
+  ✓ aplica las reglas de negocio with data set "nombres sin letras"      0.07s  
+  ✓ aplica las reglas de negocio with data set "fecha con otro formato"  0.06s  
+  ✓ los campos son obligatorios y la confirmacion debe coincidir         0.04s  
+  ✓ la identificacion no se repite                                       0.05s  
+  ✓ el usuario es unico sin distinguir mayusculas                        0.06s  
+  ✓ no se reutilizan la identificacion ni el usuario de una cuenta elim… 0.06s  
+  ✓ lista paginada desde el servidor                                     0.10s  
+  ✓ filtra por texto estado y rol                                        0.09s  
+  ✓ ordena por la columna y direccion indicadas                          0.04s  
+  ✓ solo acepta columnas de orden permitidas                             0.04s  
+  ✓ la busqueda trata los comodines como texto                           0.04s  
+  ✓ el listado no hace consultas n mas 1                                 0.07s  
+  ✓ el administrador ve a otros administradores pero no puede modificar… 0.04s  
+  ✓ el administrador edita los datos de un usuario comun y queda audita… 0.07s  
+  ✓ el correo el estado y el rol no se cambian por esta via              0.07s  
+  ✓ si el administrador cambia la contrasena se revoca la sesion del us… 0.06s  
+  ✓ eliminar es logico y revoca la sesion                                0.08s  
+  ✓ el administrador no puede eliminarse a si mismo                      0.04s  
+  ✓ un usuario comun no accede a la gestion de otros usuarios            0.06s  
+  ✓ sin sesion responde 401                                              0.03s  
+
+   PASS  Tests\Integration\AuditoriaServiceTest
+  ✓ registra la accion con su actor entidad y fecha                      0.03s  
+  ✓ nunca guarda campos fuera de la lista blanca                         0.02s  
+  ✓ una accion del sistema queda sin actor                               0.02s  
+
+   PASS  Tests\Integration\BloqueoCorreoConcurrenteTest
+  ✓ la segunda alta con la misma base espera a que termine la primera    0.04s  
+
+   PASS  Tests\Integration\BloqueoDeFilaTest
+  ✓ mientras un ingreso tiene bloqueado al usuario otra conexion no pue… 0.06s  
+
+   PASS  Tests\Integration\FuncionCorreoUnicoTest
+  ✓ devuelve la base si el correo no existe                              0.02s  
+  ✓ si el correo existe agrega el sufijo 1                               0.02s  
+  ✓ con sufijos existentes usa el siguiente al mayor                     0.03s  
+  ✓ no confunde bases que comparten el prefijo                           0.02s  
+  ✓ cuenta los correos de usuarios eliminados                            0.02s  
+  ✓ rechaza una base que no este normalizada                             0.02s  
+  ✓ el generador aplica la regla del enunciado y el dominio configurado  0.02s  
+
+   PASS  Tests\Integration\RestriccionesBaseDatosTest
+  ✓ la identificacion debe tener diez digitos                            0.02s  
+  ✓ la identificacion no admite cuatro digitos iguales consecutivos      0.02s  
+  ✓ la identificacion es unica                                           0.02s  
+  ✓ el estado del usuario solo admite valores conocidos                  0.02s  
+  ✓ el indicador de sesion activa solo admite s o n                      0.02s  
+  ✓ el nombre de usuario es unico sin distinguir mayusculas              0.02s  
+  ✓ una persona solo puede tener una cuenta                              0.03s  
+  ✓ no se permiten dos sesiones solapadas del mismo usuario              0.02s  
+  ✓ una sesion puede empezar justo cuando cierra la anterior             0.03s  
+  ✓ usuarios distintos pueden tener sesiones simultaneas                 0.02s  
+  ✓ el estado se lee sin el relleno de char                              0.02s  
+
+  Tests:    181 passed (732 assertions)
+  Duration: 8.86s
+

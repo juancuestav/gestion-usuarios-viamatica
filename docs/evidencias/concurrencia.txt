@@ -1,0 +1,25 @@
+== 10 ingresos simultáneos de la misma cuenta
+  OK     respuestas 200: 1
+  OK     respuestas 409: 9
+Resultado: todas las comprobaciones se cumplen.
+
+== 10 altas simultáneas de María José Pincay Tomalá
+  OK     altas con correo: 10
+  OK     correos distintos: 10
+  OK     misma base (mpincayt): 10
+  OK     sufijos consecutivos: 10
+  Correos: mpincayt1@mail.com mpincayt2@mail.com mpincayt3@mail.com mpincayt4@mail.com mpincayt5@mail.com mpincayt6@mail.com mpincayt7@mail.com mpincayt8@mail.com mpincayt9@mail.com mpincayt10@mail.com 
+Resultado: todas las comprobaciones se cumplen.
+
+== 5 intentos fallidos simultáneos
+  OK     respuestas 401: 5
+  OK     intentos fallidos: 3
+  OK     estado: BLOQUEADO
+Resultado: todas las comprobaciones se cumplen.
+
+== Token de recuperación usado dos veces en paralelo
+  OK     respuestas 200: 1
+  OK     respuestas 422: 1
+Resultado: todas las comprobaciones se cumplen.
+
+Los 4 escenarios cumplen lo esperado.

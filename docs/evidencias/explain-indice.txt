@@ -1,0 +1,90 @@
+BEGIN
+INSERT 0 300000
+ANALYZE
+
+=== 1. Sin índices aplicables: recorre la tabla completa ===
+SAVEPOINT
+DROP INDEX
+DROP INDEX
+                                                                                                        QUERY PLAN                                                                                                         
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=7398.76..7398.77 rows=1 width=8) (actual time=13.718..16.510 rows=1 loops=1)
+   Buffers: shared hit=3275
+   InitPlan 1
+     ->  Seq Scan on usuarios  (cost=0.00..2.77 rows=1 width=4) (actual time=0.007..0.010 rows=1 loops=1)
+           Filter: ((user_name)::text = 'JPiguave01'::text)
+           Rows Removed by Filter: 43
+           Buffers: shared hit=2
+   ->  Gather  (cost=7395.77..7395.98 rows=2 width=8) (actual time=13.587..16.503 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=3275
+         ->  Partial Aggregate  (cost=6395.77..6395.78 rows=1 width=8) (actual time=10.774..10.774 rows=1 loops=3)
+               Buffers: shared hit=3273
+               ->  Parallel Seq Scan on intentos_login  (cost=0.00..6395.42 rows=143 width=0) (actual time=6.379..10.770 rows=1 loops=3)
+                     Filter: (((resultado)::text = ANY ('{CREDENCIALES_INVALIDAS,CUENTA_BLOQUEADA}'::text[])) AND (id_usuario = (InitPlan 1).col1) AND (fecha > ((now() AT TIME ZONE 'UTC'::text) - '14 days'::interval)))
+                     Rows Removed by Filter: 100108
+                     Buffers: shared hit=3273
+ Planning:
+   Buffers: shared hit=87
+ Planning Time: 0.547 ms
+ Execution Time: 16.545 ms
+(21 rows)
+
+ROLLBACK
+
+=== 2. Solo el índice por fecha (el que usan los indicadores del dashboard) ===
+SAVEPOINT
+DROP INDEX
+                                                                     QUERY PLAN                                                                     
+----------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=5911.32..5911.33 rows=1 width=8) (actual time=7.778..7.780 rows=1 loops=1)
+   Buffers: shared hit=870
+   InitPlan 1
+     ->  Seq Scan on usuarios  (cost=0.00..2.77 rows=1 width=4) (actual time=0.006..0.009 rows=1 loops=1)
+           Filter: ((user_name)::text = 'JPiguave01'::text)
+           Rows Removed by Filter: 43
+           Buffers: shared hit=2
+   ->  Bitmap Heap Scan on intentos_login  (cost=1132.86..5907.69 rows=343 width=0) (actual time=1.746..7.775 rows=3 loops=1)
+         Recheck Cond: (fecha > ((now() AT TIME ZONE 'UTC'::text) - '14 days'::interval))
+         Filter: (((resultado)::text = ANY ('{CREDENCIALES_INVALIDAS,CUENTA_BLOQUEADA}'::text[])) AND (id_usuario = (InitPlan 1).col1))
+         Rows Removed by Filter: 60807
+         Heap Blocks: exact=665
+         Buffers: shared hit=870
+         ->  Bitmap Index Scan on intentos_login_fecha_index  (cost=0.00..1132.78 rows=60313 width=0) (actual time=1.657..1.657 rows=60810 loops=1)
+               Index Cond: (fecha > ((now() AT TIME ZONE 'UTC'::text) - '14 days'::interval))
+               Buffers: shared hit=203
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.207 ms
+ Execution Time: 7.832 ms
+(20 rows)
+
+ROLLBACK
+
+=== 3. Con el índice (id_usuario, fecha DESC): lee solo las filas del usuario en el periodo ===
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate  (cost=2615.82..2615.83 rows=1 width=8) (actual time=0.747..0.748 rows=1 loops=1)
+   Buffers: shared hit=672
+   InitPlan 1
+     ->  Seq Scan on usuarios  (cost=0.00..2.77 rows=1 width=4) (actual time=0.005..0.008 rows=1 loops=1)
+           Filter: ((user_name)::text = 'JPiguave01'::text)
+           Rows Removed by Filter: 43
+           Buffers: shared hit=2
+   ->  Bitmap Heap Scan on intentos_login  (cost=46.23..2612.18 rows=343 width=0) (actual time=0.222..0.746 rows=3 loops=1)
+         Recheck Cond: ((id_usuario = (InitPlan 1).col1) AND (fecha > ((now() AT TIME ZONE 'UTC'::text) - '14 days'::interval)))
+         Filter: ((resultado)::text = ANY ('{CREDENCIALES_INVALIDAS,CUENTA_BLOQUEADA}'::text[]))
+         Rows Removed by Filter: 1382
+         Heap Blocks: exact=660
+         Buffers: shared hit=672
+         ->  Bitmap Index Scan on intentos_login_usuario_fecha_index  (cost=0.00..46.14 rows=1371 width=0) (actual time=0.150..0.150 rows=1385 loops=1)
+               Index Cond: ((id_usuario = (InitPlan 1).col1) AND (fecha > ((now() AT TIME ZONE 'UTC'::text) - '14 days'::interval)))
+               Buffers: shared hit=12
+ Planning:
+   Buffers: shared hit=19
+ Planning Time: 0.187 ms
+ Execution Time: 0.782 ms
+(20 rows)
+
+ROLLBACK

@@ -1,0 +1,143 @@
+
+Running your collection...
+postman
+
+Gestión de Usuarios
+
+Folder Autenticación
+Sub-folder Iniciar sesión
+
+  POST http://localhost:8088/api/v1/auth/login [200 OK, 982 B, 91 ms]
+  Pass  responde 200
+  Pass  devuelve el token y el usuario
+
+Sub-folder Sesión actual
+
+  GET http://localhost:8088/api/v1/auth/sesion [200 OK, 742 B, 27 ms]
+  Pass  responde 200
+  Pass  incluye la expiración
+
+Sub-folder Credenciales incorrectas
+
+  POST http://localhost:8088/api/v1/auth/login [401 Unauthorized, 565 B, 93 ms]
+  Pass  responde 401
+  Pass  mensaje genérico
+
+Sub-folder Solicitar recuperación
+
+  POST http://localhost:8088/api/v1/auth/recuperar [202 Accepted, 560 B, 26 ms]
+  Pass  responde 202
+  Pass  respuesta genérica
+
+Sub-folder Restablecer con token no válido
+
+  POST http://localhost:8088/api/v1/auth/restablecer [422 Unprocessable Content, 604 B, 23 ms]
+  Pass  responde 422
+  Pass  token rechazado
+
+Folder Paneles
+Sub-folder Menú por rol
+
+  GET http://localhost:8088/api/v1/menu [200 OK, 550 B, 26 ms]
+  Pass  responde 200
+  Pass  el administrador ve Usuarios
+
+Sub-folder Bienvenida
+
+  GET http://localhost:8088/api/v1/bienvenida [200 OK, 814 B, 37 ms]
+  Pass  responde 200
+  Pass  incluye intentos fallidos
+
+Sub-folder Dashboard
+
+  GET http://localhost:8088/api/v1/dashboard [200 OK, 560 B, 30 ms]
+  Pass  responde 200
+  Pass  incluye los tres grupos
+
+Folder Usuarios
+Sub-folder Listar con filtros
+
+  GET http://localhost:8088/api/v1/usuarios?buscar=piguave&orden=user_name&direccion=asc&page=1&por_pagina=10 [200 OK, 1.01 KB, 37 ms]
+  Pass  responde 200
+  Pass  paginado en el servidor
+
+Sub-folder Crear usuario
+
+  POST http://localhost:8088/api/v1/usuarios [201 Created, 776 B, 75 ms]
+  Pass  responde 201
+  Pass  genera un correo con sufijo
+
+Sub-folder Crear con identificación duplicada
+
+  POST http://localhost:8088/api/v1/usuarios [422 Unprocessable Content, 586 B, 32 ms]
+  Pass  responde 422
+  Pass  informa el campo
+
+Sub-folder Ver usuario
+
+  GET http://localhost:8088/api/v1/usuarios/54 [200 OK, 700 B, 24 ms]
+  Pass  responde 200
+  Pass  incluye permisos
+
+Sub-folder Editar usuario
+
+  PATCH http://localhost:8088/api/v1/usuarios/54 [200 OK, 688 B, 41 ms]
+  Pass  responde 200
+  Pass  guarda el cambio
+
+Sub-folder Desbloquear (cuenta activa)
+
+  POST http://localhost:8088/api/v1/usuarios/54/desbloquear [409 Conflict, 485 B, 33 ms]
+  Pass  responde 409
+  Pass  no aplica a una cuenta activa
+
+Sub-folder Eliminar usuario
+
+  DELETE http://localhost:8088/api/v1/usuarios/54 [204 No Content, 307 B, 50 ms]
+  Pass  responde 204
+
+Sub-folder Ver usuario eliminado
+
+  GET http://localhost:8088/api/v1/usuarios/54 [404 Not Found, 522 B, 40 ms]
+  Pass  responde 404
+
+Folder Carga masiva
+Sub-folder Cargar archivo
+
+  POST http://localhost:8088/api/v1/cargas-masivas [200 OK, 1015 B, 50 ms]
+  Pass  responde 200
+  Pass  informa el resultado de cada fila
+  Pass  reporta las filas con error
+
+Folder Cerrar sesión
+Sub-folder Cerrar sesión
+
+  POST http://localhost:8088/api/v1/auth/logout [204 No Content, 420 B, 36 ms]
+  Pass  responde 204
+
+Sub-folder Token ya cerrado
+
+  GET http://localhost:8088/api/v1/auth/sesion [401 Unauthorized, 501 B, 23 ms]
+  Pass  responde 401
+
+----------------------------------------------------------------------
+|                         |            executed |             failed |
+--------------------------+---------------------+---------------------
+|              iterations |                   1 |                  0 |
+--------------------------+---------------------+---------------------
+|                requests |                  19 |                  0 |
+--------------------------+---------------------+---------------------
+|            test-scripts |                  19 |                  0 |
+--------------------------+---------------------+---------------------
+|      prerequest-scripts |                   1 |                  0 |
+--------------------------+---------------------+---------------------
+|              assertions |                  35 |                  0 |
+----------------------------------------------------------------------
+| total run duration: 1081 ms                                        |
+----------------------------------------------------------------------
+| total data received: 4.77 KB (approx)                              |
+----------------------------------------------------------------------
+| average response time: 41 ms [min: 23 ms, max: 93 ms, s.d.: 21 ms] |
+----------------------------------------------------------------------
+Postman credentials are required for publishing run details to Postman cloud.
+Please specify it by using the `postman login` command

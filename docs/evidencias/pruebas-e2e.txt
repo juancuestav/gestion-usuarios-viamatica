@@ -1,0 +1,38 @@
+
+Running 27 tests using 1 worker
+
+(node:423677) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [sesiones] › e2e/sesiones.setup.js:7:1 › sesión del administrador (673ms)
+  ✓   2 [sesiones] › e2e/sesiones.setup.js:12:1 › sesión del usuario común (566ms)
+(node:423948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   3 [escritorio] › e2e/autenticacion.spec.js:5:3 › inicio de sesión › ingresa con el usuario y con el correo generado (1.3s)
+  ✓   4 [escritorio] › e2e/autenticacion.spec.js:15:3 › inicio de sesión › con credenciales incorrectas muestra un mensaje genérico (1.1s)
+  ✓   5 [escritorio] › e2e/autenticacion.spec.js:24:3 › inicio de sesión › el tercer intento fallido bloquea la cuenta (1.6s)
+  ✓   6 [escritorio] › e2e/autenticacion.spec.js:36:3 › inicio de sesión › la sesión es única: el segundo ingreso puede cerrar la otra sesión (1.9s)
+  ✓   7 [escritorio] › e2e/autenticacion.spec.js:59:3 › inicio de sesión › cerrar sesión vuelve al login y protege las rutas (749ms)
+  ✓   8 [escritorio] › e2e/bienvenida-dashboard.spec.js:7:3 › bienvenida › muestra los datos del usuario, la sesión anterior y los intentos fallidos (1.6s)
+  ✓   9 [escritorio] › e2e/bienvenida-dashboard.spec.js:21:3 › dashboard › muestra indicadores calculados en el servidor (1.6s)
+  ✓  10 [escritorio] › e2e/carga-masiva.spec.js:19:1 › valida cada fila, reporta los errores y no duplica al reprocesar (2.3s)
+  ✓  11 [escritorio] › e2e/carga-masiva.spec.js:46:1 › rechaza un archivo sin las columnas esperadas (1.4s)
+  ✓  12 [escritorio] › e2e/menu.spec.js:9:3 › administrador › el menú se carga desde la base según el rol (592ms)
+  ✓  13 [escritorio] › e2e/menu.spec.js:19:3 › usuario común › ve solo sus opciones (507ms)
+  ✓  14 [escritorio] › e2e/menu.spec.js:24:3 › usuario común › una ruta fuera de su menú lo devuelve al inicio con un aviso (724ms)
+  ✓  15 [escritorio] › e2e/mis-datos.spec.js:4:1 › el usuario común edita sus datos y cambia su contraseña con la actual (2.1s)
+  ✓  16 [escritorio] › e2e/recuperacion.spec.js:4:1 › recupera la contraseña con un enlace de un solo uso (2.2s)
+  ✓  17 [escritorio] › e2e/usuarios.spec.js:19:3 › mantenimiento de usuarios › lista con paginación, orden y filtros resueltos en el servidor (2.0s)
+  ✓  18 [escritorio] › e2e/usuarios.spec.js:40:3 › mantenimiento de usuarios › crea un usuario y le asigna el correo con sufijo si ya existe (3.1s)
+  ✓  19 [escritorio] › e2e/usuarios.spec.js:65:3 › mantenimiento de usuarios › no permite registrar una identificación existente (1.4s)
+  ✓  20 [escritorio] › e2e/usuarios.spec.js:80:3 › mantenimiento de usuarios › edita los datos de un usuario común (2.9s)
+  ✓  21 [escritorio] › e2e/usuarios.spec.js:94:3 › mantenimiento de usuarios › desbloquea una cuenta bloqueada (2.6s)
+  ✓  22 [escritorio] › e2e/usuarios.spec.js:104:3 › mantenimiento de usuarios › elimina un usuario común (2.4s)
+  ✓  23 [escritorio] › e2e/usuarios.spec.js:114:3 › mantenimiento de usuarios › otro administrador queda en solo lectura (2.0s)
+  ✓  24 [escritorio] › e2e/usuarios.spec.js:122:3 › mantenimiento de usuarios › cierra la sesión activa de un usuario, que vuelve al login (3.1s)
+(node:426569) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  25 [movil] › e2e/movil.spec.js:4:1 › el login se adapta al ancho de un teléfono (797ms)
+  ✓  26 [movil] › e2e/movil.spec.js:13:3 › administrador en un teléfono › el menú se abre como panel lateral y lleva a cada sección (2.1s)
+  ✓  27 [movil] › e2e/movil.spec.js:28:3 › administrador en un teléfono › el dashboard apila sus indicadores (1.6s)
+
+  27 passed (48.7s)
