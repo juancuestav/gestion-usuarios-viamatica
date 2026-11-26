@@ -65,7 +65,7 @@ class AuditoriaServiceTest extends TestCase
     {
         $usuario = Usuario::factory()->create();
 
-        app(AuditoriaService::class)->registrar(AccionAuditoria::CuentaBloqueada, 'usuarios', $usuario->id_usuario);
+        app(AuditoriaService::class)->registrarDelSistema(AccionAuditoria::CuentaBloqueada, 'usuarios', $usuario->id_usuario);
 
         $registro = Auditoria::sole();
         $this->assertNull($registro->id_usuario);

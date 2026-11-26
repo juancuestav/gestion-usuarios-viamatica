@@ -24,6 +24,9 @@ class AuditoriaService
         'id_session', 'archivo', 'hash_archivo', 'total', 'creadas', 'omitidas', 'con_error',
     ];
 
+    /**
+     * Acción de una persona: si no se indica el actor, es el usuario autenticado.
+     */
     public function registrar(
         AccionAuditoria $accion,
         string $entidad,
@@ -31,8 +34,19 @@ class AuditoriaService
         array $datos = [],
         ?Usuario $actor = null,
     ): Auditoria {
-        $actor ??= Auth::user();
+        return $this->guardar($accion, $entidad, $idEntidad, $datos, $actor ?? Auth::user());
+    }
 
+    /**
+     * Acción originada por el sistema (bloqueo automático, comandos de consola).
+     */
+    public function registrarDelSistema(AccionAuditoria $accion, string $entidad, ?int $idEntidad, array $datos = []): Auditoria
+    {
+        return $this->guardar($accion, $entidad, $idEntidad, $datos, null);
+    }
+
+    private function guardar(AccionAuditoria $accion, string $entidad, ?int $idEntidad, array $datos, ?Usuario $actor): Auditoria
+    {
         return Auditoria::create([
             'id_usuario' => $actor?->id_usuario,
             'accion' => $accion,

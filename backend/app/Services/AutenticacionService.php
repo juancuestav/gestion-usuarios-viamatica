@@ -2,9 +2,11 @@
 
 namespace App\Services;
 
+use App\Enums\EstadoUsuario;
 use App\Enums\MotivoCierreSesion;
 use App\Enums\ResultadoIntento;
 use App\Exceptions\Autenticacion\CredencialesInvalidas;
+use App\Exceptions\Autenticacion\CuentaBloqueada;
 use App\Exceptions\Autenticacion\SesionActivaExistente;
 use App\Exceptions\ExcepcionDeNegocio;
 use App\Models\IntentoLogin;
@@ -24,7 +26,10 @@ class AutenticacionService
      */
     private static ?string $hashFicticio = null;
 
-    public function __construct(private readonly SesionService $sesiones) {}
+    public function __construct(
+        private readonly SesionService $sesiones,
+        private readonly BloqueoCuentaService $bloqueos,
+    ) {}
 
     /**
      * @return array{usuario: Usuario, sesion: Sesion, token: string}
@@ -47,13 +52,30 @@ class AutenticacionService
         // lanzara, el rollback borraría el registro del intento que se quiere conservar.
         $resultado = DB::transaction(function () use ($usuario, $password, $forzar, $request, $ahora) {
             // Bloquea la fila del usuario: los ingresos simultáneos de la misma cuenta se
-            // atienden de a uno y cada uno ve la sesión que creó el anterior.
+            // atienden de a uno, cada uno ve la sesión que creó el anterior y el contador
+            // de intentos fallidos avanza sin perder incrementos.
             $usuario = Usuario::query()->whereKey($usuario->id_usuario)->lockForUpdate()->firstOrFail();
+            $passwordCorrecta = Hash::check($password, $usuario->password);
 
-            if (! Hash::check($password, $usuario->password)) {
+            if ($usuario->status === EstadoUsuario::Bloqueado) {
+                $this->registrarIntento($usuario, ResultadoIntento::CuentaBloqueada, $request, $ahora);
+
+                // Solo quien conoce la contraseña se entera del bloqueo; para un tercero
+                // la respuesta es la misma que la de una cuenta inexistente.
+                return $passwordCorrecta ? new CuentaBloqueada : new CredencialesInvalidas;
+            }
+
+            if (! $passwordCorrecta) {
+                $this->bloqueos->registrarFallo($usuario, $ahora);
                 $this->registrarIntento($usuario, ResultadoIntento::CredencialesInvalidas, $request, $ahora);
 
                 return new CredencialesInvalidas;
+            }
+
+            // Con la contraseña correcta se rompe la racha de fallos consecutivos,
+            // aunque el ingreso termine rechazado por una sesión activa.
+            if ($usuario->intentos_fallidos > 0) {
+                $usuario->forceFill(['intentos_fallidos' => 0])->save();
             }
 
             $vigente = $this->sesiones->vigente($usuario, $ahora);

@@ -27,6 +27,8 @@ return [
     */
 
     'login' => [
+        // Intentos fallidos consecutivos que bloquean la cuenta
+        'max_intentos' => (int) env('LOGIN_MAX_INTENTOS', 3),
         'limite_por_minuto' => (int) env('LIMITE_LOGIN_POR_MINUTO', 20),
         'limite_por_ip_por_minuto' => (int) env('LIMITE_LOGIN_POR_IP_POR_MINUTO', 60),
     ],

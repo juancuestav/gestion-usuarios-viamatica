@@ -2,6 +2,7 @@
 
 namespace App\Auth;
 
+use App\Enums\EstadoUsuario;
 use App\Enums\MotivoCierreSesion;
 use App\Exceptions\FormatoDeError;
 use App\Models\Usuario;
@@ -44,9 +45,20 @@ class GuardSesion
             return null;
         }
 
+        // Defensa adicional: una cuenta bloqueada o eliminada no conserva acceso aunque
+        // su sesión siga abierta (el usuario eliminado no se carga por el borrado lógico).
+        $usuario = $sesion->usuario;
+
+        if ($usuario === null || $usuario->status !== EstadoUsuario::Activo) {
+            $this->sesiones->cerrar($sesion, MotivoCierreSesion::Revocada, $ahora);
+            $request->attributes->set(FormatoDeError::ATRIBUTO_AUTENTICACION, MotivoCierreSesion::Revocada->errorAutenticacion());
+
+            return null;
+        }
+
         $this->sesiones->registrarActividad($sesion, $ahora);
         $request->attributes->set(self::ATRIBUTO_SESION, $sesion);
 
-        return $sesion->usuario;
+        return $usuario;
     }
 }
