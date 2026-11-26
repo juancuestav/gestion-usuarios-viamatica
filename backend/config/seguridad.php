@@ -33,4 +33,20 @@ return [
         'limite_por_ip_por_minuto' => (int) env('LIMITE_LOGIN_POR_IP_POR_MINUTO', 60),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Recuperación de contraseña
+    |--------------------------------------------------------------------------
+    |
+    | El enlace apunta a la pantalla /restablecer del frontend. El token es de
+    | un solo uso y vence a los "minutos_vigencia" minutos.
+    |
+    */
+
+    'recuperacion' => [
+        'minutos_vigencia' => (int) env('RECUPERACION_MINUTOS_VIGENCIA', 30),
+        'limite_por_minuto' => (int) env('LIMITE_RECUPERACION_POR_MINUTO', 5),
+        'url_frontend' => env('FRONTEND_URL', 'http://localhost:5173'),
+    ],
+
 ];

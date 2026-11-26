@@ -34,5 +34,8 @@ class AppServiceProvider extends ServiceProvider
                     ->by('login-ip:'.$request->ip()),
             ];
         });
+
+        RateLimiter::for('recuperacion', fn (Request $request) => Limit::perMinute(config('seguridad.recuperacion.limite_por_minuto'))
+            ->by('recuperacion:'.$request->ip()));
     }
 }
