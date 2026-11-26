@@ -5,6 +5,8 @@ import { RutaInicial } from '@/auth/RutaInicial'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { Login } from '@/pages/auth/Login'
+import { RecuperarPassword } from '@/pages/auth/RecuperarPassword'
+import { RestablecerPassword } from '@/pages/auth/RestablecerPassword'
 import { PANTALLAS } from '@/rutas'
 
 export default function App() {
@@ -12,6 +14,8 @@ export default function App() {
     <Routes>
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<Login />} />
+        <Route path="/recuperar" element={<RecuperarPassword />} />
+        <Route path="/restablecer" element={<RestablecerPassword />} />
       </Route>
 
       <Route element={<RequireAuth />}>
