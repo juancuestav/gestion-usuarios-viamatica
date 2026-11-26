@@ -1,5 +1,13 @@
+import { lazy } from 'react'
+
+const cargar = (importar, nombre) => lazy(() => importar().then((modulo) => ({ default: modulo[nombre] })))
+
 /**
  * Pantalla que dibuja cada opción del menú. El menú llega de la base de datos
- * según el rol; aquí solo se asocia cada ruta con su componente.
+ * según el rol; aquí solo se asocia cada ruta con su componente. Cada pantalla
+ * se descarga recién cuando se abre.
  */
-export const PANTALLAS = {}
+export const PANTALLAS = {
+  '/usuarios': cargar(() => import('@/pages/usuarios/Usuarios'), 'Usuarios'),
+  '/mis-datos': cargar(() => import('@/pages/usuarios/MisDatos'), 'MisDatos'),
+}

@@ -1,5 +1,5 @@
-import { useEffect } from 'react'
-import { LogOut } from 'lucide-react'
+import { Suspense } from 'react'
+import { LoaderCircle, LogOut } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '@/auth/contexto'
 import { Button } from '@/components/ui/button'
@@ -23,16 +23,10 @@ import { iconoDe } from '@/lib/iconos'
 /**
  * Pantallas con sesión. El menú se dibuja con las opciones que devuelve la API
  * (GET /menu), que las arma desde la base de datos según el rol.
- * En móvil el menú se abre como panel lateral.
+ * En móvil el menú se abre como panel lateral. Al abrir una pantalla, su
+ * encabezado recibe el foco (ver EncabezadoPagina).
  */
 export function AppLayout() {
-  const { pathname } = useLocation()
-
-  // Al cambiar de pantalla, el foco va al título para los lectores de pantalla
-  useEffect(() => {
-    document.querySelector('#contenido h1')?.focus()
-  }, [pathname])
-
   return (
     <SidebarProvider>
       <a
@@ -54,11 +48,22 @@ export function AppLayout() {
 
         <main id="contenido" className="flex-1 px-4 py-6 md:px-8 md:py-8">
           <div className="mx-auto w-full max-w-6xl">
-            <Outlet />
+            <Suspense fallback={<CargandoSeccion />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </SidebarInset>
     </SidebarProvider>
+  )
+}
+
+function CargandoSeccion() {
+  return (
+    <div className="flex justify-center py-16" role="status">
+      <LoaderCircle className="size-5 animate-spin text-muted-foreground" aria-hidden="true" />
+      <span className="sr-only">Cargando</span>
+    </div>
   )
 }
 
