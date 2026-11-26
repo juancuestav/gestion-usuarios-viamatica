@@ -2,23 +2,37 @@
 
 namespace App\Providers;
 
+use App\Auth\GuardSesion;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
-    public function register(): void
+    public function boot(): void
     {
-        //
+        Auth::viaRequest('token-sesion', fn (Request $request) => $this->app->make(GuardSesion::class)($request));
+
+        $this->configurarLimitesDeTasa();
     }
 
     /**
-     * Bootstrap any application services.
+     * Sin límites, el bloqueo al tercer intento se podría usar para bloquear
+     * cuentas ajenas en masa. Se limita por IP y por identificador.
      */
-    public function boot(): void
+    private function configurarLimitesDeTasa(): void
     {
-        //
+        RateLimiter::for('login', function (Request $request) {
+            $identificador = mb_strtolower(trim((string) $request->input('identificador')));
+
+            return [
+                Limit::perMinute(config('seguridad.login.limite_por_minuto'))
+                    ->by('login:'.$request->ip().'|'.$identificador),
+                Limit::perMinute(config('seguridad.login.limite_por_ip_por_minuto'))
+                    ->by('login-ip:'.$request->ip()),
+            ];
+        });
     }
 }

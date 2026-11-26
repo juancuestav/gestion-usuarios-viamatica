@@ -1,0 +1,34 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Sesiones
+    |--------------------------------------------------------------------------
+    |
+    | Una sesión expira tras "minutos_inactividad" sin actividad y, como máximo,
+    | "horas_maximas" después del ingreso. El token viaja en una cookie HttpOnly
+    | para el frontend y como Bearer para otros clientes.
+    |
+    */
+
+    'sesion' => [
+        'minutos_inactividad' => (int) env('SESION_MINUTOS_INACTIVIDAD', 30),
+        'horas_maximas' => (int) env('SESION_HORAS_MAXIMAS', 8),
+        'cookie' => env('SESION_COOKIE', 'sesion'),
+        'cookie_segura' => env('SESION_COOKIE_SEGURA', false),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Inicio de sesión
+    |--------------------------------------------------------------------------
+    */
+
+    'login' => [
+        'limite_por_minuto' => (int) env('LIMITE_LOGIN_POR_MINUTO', 20),
+        'limite_por_ip_por_minuto' => (int) env('LIMITE_LOGIN_POR_IP_POR_MINUTO', 60),
+    ],
+
+];
