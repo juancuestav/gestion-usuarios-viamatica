@@ -3,10 +3,11 @@ import { useAuth } from '@/auth/contexto'
 import { PantallaCargando } from '@/components/PantallaCargando'
 
 /**
- * Rutas que exigen sesión. Sin sesión se va al login recordando a dónde se quería ir.
+ * Rutas que exigen sesión. Sin sesión se va al login recordando a dónde se quería ir
+ * y, si la sesión se perdió, el motivo (expirada, revocada o reemplazada).
  */
 export function RequireAuth() {
-  const { fase } = useAuth()
+  const { fase, motivo } = useAuth()
   const ubicacion = useLocation()
 
   if (fase === 'cargando') {
@@ -14,7 +15,7 @@ export function RequireAuth() {
   }
 
   if (fase === 'anonimo') {
-    return <Navigate to="/login" replace state={{ desde: ubicacion.pathname + ubicacion.search }} />
+    return <Navigate to="/login" replace state={{ desde: ubicacion.pathname + ubicacion.search, motivo }} />
   }
 
   return <Outlet />

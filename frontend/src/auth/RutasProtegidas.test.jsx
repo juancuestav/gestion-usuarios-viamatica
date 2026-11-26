@@ -1,14 +1,28 @@
 import { screen } from '@testing-library/react'
-import { Route, Routes } from 'react-router'
+import { Route, Routes, useLocation } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { RequireAuth } from '@/auth/RequireAuth'
 import { RequireOpcion } from '@/auth/RequireOpcion'
 import { renderizar, sesionFalsa, UbicacionActual } from '@/test/utilidades'
 
+function EstadoDelLogin() {
+  const { state } = useLocation()
+
+  return <output data-testid="estado-login">{JSON.stringify(state)}</output>
+}
+
 function rutasProtegidas() {
   return (
     <Routes>
-      <Route path="/login" element={<UbicacionActual />} />
+      <Route
+        path="/login"
+        element={
+          <>
+            <UbicacionActual />
+            <EstadoDelLogin />
+          </>
+        }
+      />
       <Route path="/" element={<UbicacionActual />} />
       <Route element={<RequireAuth />}>
         <Route
@@ -29,6 +43,19 @@ describe('rutas protegidas', () => {
     renderizar(null, { sesion: sesionFalsa({ fase: 'anonimo' }), ruta: '/usuarios', rutas: rutasProtegidas() })
 
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/login')
+  })
+
+  it('si la sesión se perdió lleva al login con el motivo y la pantalla de origen', () => {
+    renderizar(null, {
+      sesion: sesionFalsa({ fase: 'anonimo', motivo: 'SESION_REVOCADA' }),
+      ruta: '/usuarios?page=2',
+      rutas: rutasProtegidas(),
+    })
+
+    expect(JSON.parse(screen.getByTestId('estado-login').textContent)).toEqual({
+      desde: '/usuarios?page=2',
+      motivo: 'SESION_REVOCADA',
+    })
   })
 
   it('mientras se verifica la sesión muestra la pantalla de carga', () => {

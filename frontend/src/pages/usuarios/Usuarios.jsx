@@ -131,7 +131,8 @@ export function Usuarios() {
 
   function ordenar(campo) {
     const direccion = filtros.orden === campo && filtros.direccion === 'asc' ? 'desc' : 'asc'
-    cambiarFiltros({ orden: campo, direccion }, false)
+    // Con otro orden, la página actual deja de tener sentido: se vuelve a la primera
+    cambiarFiltros({ orden: campo, direccion })
   }
 
   const accion = useMutation({

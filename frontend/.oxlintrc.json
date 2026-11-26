@@ -1,16 +1,38 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "oxc"],
-  "ignorePatterns": ["src/components/ui/**", "src/hooks/use-mobile.js"],
+  "plugins": [
+    "react",
+    "oxc"
+  ],
+  "ignorePatterns": [
+    "src/components/ui/**",
+    "src/hooks/use-mobile.js"
+  ],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ]
   },
   "overrides": [
     {
-      "files": ["src/test/**", "src/**/*.test.{js,jsx}"],
+      "files": [
+        "src/test/**",
+        "src/**/*.test.{js,jsx}"
+      ],
       "rules": {
         "react/only-export-components": "off"
+      }
+    },
+    {
+      "files": [
+        "e2e/**"
+      ],
+      "rules": {
+        "react/rules-of-hooks": "off"
       }
     }
   ]

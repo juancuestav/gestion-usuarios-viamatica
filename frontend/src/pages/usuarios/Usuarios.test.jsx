@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { Usuarios } from '@/pages/usuarios/Usuarios'
@@ -83,6 +83,23 @@ describe('mantenimiento de usuarios', () => {
       page: '2',
     })
     expect(screen.getByRole('columnheader', { name: /Correo/ })).toHaveAttribute('aria-sort', 'descending')
+  })
+
+  it('al cambiar el orden vuelve a la primera página', async () => {
+    const fetch = simularApi([usuario(1)])
+    const interaccion = userEvent.setup()
+
+    renderizar(<Usuarios />, {
+      sesion: sesionFalsa({ usuario: { id: 99, es_administrador: true } }),
+      ruta: '/usuarios?page=2',
+    })
+    await screen.findByText('Usuario1A')
+    await interaccion.click(screen.getByRole('button', { name: /^Usuario/ }))
+
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2))
+    const url = new URL(fetch.mock.calls[1][0])
+    expect(url.searchParams.get('orden')).toBe('user_name')
+    expect(url.searchParams.get('page') ?? '1').toBe('1')
   })
 
   it('sin resultados para los filtros ofrece limpiarlos', async () => {

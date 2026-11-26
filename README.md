@@ -36,6 +36,14 @@ docker compose exec api php artisan test        # pruebas del backend contra la 
 docker compose down                             # detener (con -v también borra los datos)
 ```
 
+Pruebas de punta a punta (Playwright, con el Chrome instalado) contra el stack de Docker. Reinician la base con los datos de demostración antes de correr:
+
+```bash
+cd frontend
+npm install
+npm run e2e                     # CAPTURAS=1 npm run e2e guarda capturas en docs/evidencias/capturas
+```
+
 ## Estructura
 
 ```

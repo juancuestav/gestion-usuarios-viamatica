@@ -23,10 +23,13 @@ export function AuthProvider({ children }) {
     setEstado(nuevo)
   }, [])
 
-  const limpiar = useCallback(() => {
-    consultas.clear()
-    establecer(ANONIMO)
-  }, [consultas, establecer])
+  const limpiar = useCallback(
+    (motivo = null) => {
+      consultas.clear()
+      establecer({ ...ANONIMO, motivo })
+    },
+    [consultas, establecer],
+  )
 
   useEffect(() => {
     // Un 401 aquí solo significa que no hay sesión: el menú se pide únicamente si la hay
@@ -38,17 +41,16 @@ export function AuthProvider({ children }) {
       .catch(() => establecer(ANONIMO))
   }, [establecer])
 
-  // Sesión expirada, revocada o reemplazada: se vuelve al login explicando el motivo
+  // Sesión expirada, revocada o reemplazada: RequireAuth lleva al login con el
+  // motivo. No se navega desde aquí: dos redirecciones simultáneas competirían y
+  // el login podría perder el motivo.
   useEffect(() => {
     alPerderSesion((error) => {
-      if (fase.current !== 'autenticado') {
-        return
+      if (fase.current === 'autenticado') {
+        limpiar(error.codigo)
       }
-
-      limpiar()
-      navegar('/login', { replace: true, state: { motivo: error.codigo } })
     })
-  }, [limpiar, navegar])
+  }, [limpiar])
 
   const ingresar = useCallback(
     async (credenciales) => {
