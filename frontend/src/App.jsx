@@ -1,12 +1,37 @@
+import { Navigate, Route, Routes } from 'react-router'
+import { RequireAuth } from '@/auth/RequireAuth'
+import { RequireOpcion } from '@/auth/RequireOpcion'
+import { RutaInicial } from '@/auth/RutaInicial'
+import { AppLayout } from '@/layouts/AppLayout'
+import { AuthLayout } from '@/layouts/AuthLayout'
+import { Login } from '@/pages/auth/Login'
+import { PANTALLAS } from '@/rutas'
+
 export default function App() {
   return (
-    <main className="flex min-h-svh items-center justify-center p-6">
-      <div className="border-l-2 border-primary pl-4">
-        <p className="text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase">
-          Gestión de Usuarios
-        </p>
-        <h1 className="mt-1 text-xl font-semibold">Interfaz web</h1>
-      </div>
-    </main>
+    <Routes>
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<Login />} />
+      </Route>
+
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<RutaInicial />} />
+          {Object.entries(PANTALLAS).map(([ruta, Pantalla]) => (
+            <Route
+              key={ruta}
+              path={ruta}
+              element={
+                <RequireOpcion ruta={ruta}>
+                  <Pantalla />
+                </RequireOpcion>
+              }
+            />
+          ))}
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }
