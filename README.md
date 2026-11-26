@@ -2,6 +2,40 @@
 
 API REST para autenticación y administración de usuarios (Laravel + PostgreSQL) y su interfaz web (React).
 
+## Instalación con Docker
+
+Requisitos: Docker con el plugin Compose v2. Puertos libres: 8088, 5432, 8025 y 1025 (se cambian en `.env`).
+
+```bash
+git clone <url-del-repositorio> gestion-usuarios
+cd gestion-usuarios
+./scripts/instalar.sh
+```
+
+El script crea `.env`, genera la clave de la aplicación, construye y levanta los servicios, y aplica las migraciones con los datos de demostración. Se puede ejecutar de nuevo sin duplicar datos.
+
+| Servicio | URL |
+|---|---|
+| Aplicación | http://localhost:8088 |
+| Correos de prueba (Mailpit) | http://localhost:8025 |
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `Admin2026` | `Admin#2026` | Administrador |
+| `Soporte2026` | `Soporte#2026` | Administrador |
+| `JPiguave01` (jpiguavel@mail.com) | `Usuario#2026` | Usuario común |
+| `AZambrano03` | `Usuario#2026` | Usuario común, bloqueado |
+
+Los demás usuarios comunes de demostración también usan `Usuario#2026`.
+
+Servicios: `db` (PostgreSQL 17), `api` (php-fpm), `scheduler` (tareas programadas), `web` (nginx con el frontend compilado, que pasa `/api` a php-fpm) y `mailpit`.
+
+```bash
+docker compose logs -f api                      # logs de la API (también en storage/logs)
+docker compose exec api php artisan test        # pruebas del backend contra la base de pruebas
+docker compose down                             # detener (con -v también borra los datos)
+```
+
 ## Estructura
 
 ```
@@ -12,6 +46,8 @@ docs/       Documentación técnica, decisiones y evidencias
 ```
 
 ## Entorno de desarrollo
+
+Para trabajar en el código sin reconstruir imágenes: la base y el correo en Docker, la API y el frontend en el equipo.
 
 Base de datos (PostgreSQL 17) y servidor de correo de pruebas (Mailpit):
 
@@ -30,4 +66,13 @@ cd backend
 composer setup        # instala dependencias, crea .env, genera la clave y migra
 php artisan serve     # http://localhost:8000
 php artisan test      # pruebas automatizadas
+```
+
+Frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev           # http://localhost:5173 (pasa /api a localhost:8000)
+npm test              # pruebas de componentes
 ```

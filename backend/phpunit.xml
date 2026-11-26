@@ -24,25 +24,25 @@
         <!-- force="true": dentro de Docker el entorno ya define estas variables
              (por ejemplo DB_DATABASE apunta a la base principal) y las pruebas
              deben correr siempre contra la base de pruebas. -->
-        <env name="APP_ENV" value="testing" force="true"/>
-        <env name="APP_MAINTENANCE_DRIVER" value="file" force="true"/>
-        <env name="APP_DEBUG" value="false" force="true"/>
-        <env name="HASH_DRIVER" value="argon2id" force="true"/>
-        <env name="ARGON_MEMORY" value="1024" force="true"/>
-        <env name="ARGON_TIME" value="1" force="true"/>
-        <env name="ARGON_THREADS" value="1" force="true"/>
-        <env name="BROADCAST_CONNECTION" value="null" force="true"/>
-        <env name="CACHE_STORE" value="array" force="true"/>
-        <env name="DB_CONNECTION" value="pgsql" force="true"/>
-        <env name="DB_DATABASE" value="gestion_usuarios_test" force="true"/>
-        <env name="DB_URL" value="" force="true"/>
-        <env name="LOG_STACK" value="single" force="true"/>
+        <server name="APP_ENV" value="testing" force="true"/>
+        <server name="APP_MAINTENANCE_DRIVER" value="file" force="true"/>
+        <server name="APP_DEBUG" value="false" force="true"/>
+        <server name="HASH_DRIVER" value="argon2id" force="true"/>
+        <server name="ARGON_MEMORY" value="1024" force="true"/>
+        <server name="ARGON_TIME" value="1" force="true"/>
+        <server name="ARGON_THREADS" value="1" force="true"/>
+        <server name="BROADCAST_CONNECTION" value="null" force="true"/>
+        <server name="CACHE_STORE" value="array" force="true"/>
+        <server name="DB_CONNECTION" value="pgsql" force="true"/>
+        <server name="DB_DATABASE" value="gestion_usuarios_test" force="true"/>
+        <server name="DB_URL" value="" force="true"/>
+        <server name="LOG_STACK" value="single" force="true"/>
         <!-- Límites de tasa altos: cada prueba que los verifica fija los suyos -->
-        <env name="LIMITE_LOGIN_POR_MINUTO" value="1000" force="true"/>
-        <env name="LIMITE_LOGIN_POR_IP_POR_MINUTO" value="1000" force="true"/>
-        <env name="LIMITE_RECUPERACION_POR_MINUTO" value="1000" force="true"/>
-        <env name="MAIL_MAILER" value="array" force="true"/>
-        <env name="QUEUE_CONNECTION" value="sync" force="true"/>
-        <env name="SESSION_DRIVER" value="array" force="true"/>
+        <server name="LIMITE_LOGIN_POR_MINUTO" value="1000" force="true"/>
+        <server name="LIMITE_LOGIN_POR_IP_POR_MINUTO" value="1000" force="true"/>
+        <server name="LIMITE_RECUPERACION_POR_MINUTO" value="1000" force="true"/>
+        <server name="MAIL_MAILER" value="array" force="true"/>
+        <server name="QUEUE_CONNECTION" value="sync" force="true"/>
+        <server name="SESSION_DRIVER" value="array" force="true"/>
     </php>
 </phpunit>

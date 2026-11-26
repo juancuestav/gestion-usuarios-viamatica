@@ -2,9 +2,11 @@
 
 /*
 | Límites de operación de la carga masiva. No son reglas de negocio: la carga
-| es síncrona y cada fila calcula un hash Argon2id, así que un archivo de 1 000
-| filas tarda alrededor de 25 segundos. Para volúmenes mayores, el archivo se
-| divide (o la carga pasa a una cola; ver docs/riesgos-y-pendientes).
+| es síncrona y cada fila calcula un hash Argon2id y valida contra la base, así
+| que un archivo de 1 000 filas tarda alrededor de 50 segundos (medido en
+| desarrollo). Los tiempos de espera de php-fpm y nginx se fijan en 120 s.
+| Para volúmenes mayores, el archivo se divide (o la carga pasa a una cola;
+| ver docs/riesgos-y-pendientes).
 */
 
 return [

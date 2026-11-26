@@ -1,5 +1,8 @@
 import { z } from 'zod'
 
+// La CSP del sitio no permite eval: zod no intenta compilar validadores con new Function
+z.config({ jitless: true })
+
 /*
  * Las mismas reglas que valida la API (app/Rules), para avisar mientras se escribe.
  * El servidor sigue siendo la autoridad: sus errores 422 se muestran campo por campo.

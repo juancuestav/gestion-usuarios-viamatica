@@ -1,5 +1,45 @@
 name: gestion-usuarios
 
+# Configuración de Laravel para los contenedores api y scheduler. Llega por
+# variables de entorno desde el .env de la raíz; no se copia ningún .env a la imagen.
+x-entorno-api: &entorno-api
+  APP_NAME: "Gestión de Usuarios"
+  APP_ENV: ${APP_ENV:-production}
+  # La genera scripts/instalar.sh; sin ella Laravel no inicia
+  APP_KEY: ${APP_KEY:-}
+  APP_DEBUG: ${APP_DEBUG:-false}
+  APP_URL: http://localhost:${APP_PUERTO:-8088}
+  FRONTEND_URL: http://localhost:${APP_PUERTO:-8088}
+  APP_LOCALE: es
+  APP_FALLBACK_LOCALE: es
+  APP_ZONA_HORARIA_LOCAL: ${APP_ZONA_HORARIA_LOCAL:-America/Guayaquil}
+  CORREO_DOMINIO: ${CORREO_DOMINIO:-mail.com}
+  DB_CONNECTION: pgsql
+  DB_HOST: db
+  DB_PORT: 5432
+  DB_DATABASE: ${DB_DATABASE:-gestion_usuarios}
+  DB_USERNAME: ${DB_USERNAME:-gestion}
+  DB_PASSWORD: ${DB_PASSWORD:-gestion_local}
+  SESSION_DRIVER: array
+  CACHE_STORE: database
+  QUEUE_CONNECTION: sync
+  HASH_DRIVER: argon2id
+  ARGON_MEMORY: 19456
+  ARGON_TIME: 2
+  ARGON_THREADS: 1
+  # Se sirve por http en localhost; con https en producción debe ser true
+  SESION_COOKIE_SEGURA: ${SESION_COOKIE_SEGURA:-false}
+  MAIL_MAILER: smtp
+  MAIL_HOST: mailpit
+  MAIL_PORT: 1025
+  MAIL_FROM_ADDRESS: no-responder@mail.com
+  MAIL_FROM_NAME: "Gestión de Usuarios"
+  # Logs a archivo (storage/logs) y a stderr (docker compose logs)
+  LOG_CHANNEL: stack
+  LOG_STACK: daily,stderr
+  LOG_DAILY_DAYS: 14
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
 services:
   db:
     image: postgres:17-alpine
@@ -25,5 +65,50 @@ services:
       - "${MAILPIT_PUERTO_WEB:-8025}:8025"
       - "${MAILPIT_PUERTO_SMTP:-1025}:1025"
 
+  api:
+    build:
+      context: .
+      dockerfile: docker/api/Dockerfile
+    image: gestion-usuarios-api
+    environment: *entorno-api
+    volumes:
+      - logs-api:/var/www/html/storage/logs
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Tareas programadas: sincroniza session_active de las sesiones vencidas cada minuto
+  scheduler:
+    image: gestion-usuarios-api
+    command: ["php", "artisan", "schedule:work"]
+    environment: *entorno-api
+    volumes:
+      - logs-api:/var/www/html/storage/logs
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web/Dockerfile
+    image: gestion-usuarios-web
+    ports:
+      - "${APP_PUERTO:-8088}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
 volumes:
   datos-postgres:
+  logs-api:

@@ -149,7 +149,7 @@ export function CargaMasiva() {
         <CardFooter className="flex-wrap justify-end gap-3">
           {carga.isPending && (
             <p className="text-sm text-muted-foreground" role="status">
-              Procesando el archivo. Puede tardar hasta un minuto.
+              Procesando el archivo. Un archivo de 1 000 filas tarda alrededor de un minuto.
             </p>
           )}
           <Button type="submit" form="formulario-carga" disabled={carga.isPending}>
