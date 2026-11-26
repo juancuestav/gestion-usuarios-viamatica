@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\RecuperacionPasswordController;
+use App\Http\Controllers\Api\V1\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
@@ -16,4 +17,8 @@ Route::prefix('auth')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('sesion', [AuthController::class, 'sesion']);
     });
+});
+
+Route::middleware('auth:api')->group(function () {
+    Route::apiResource('usuarios', UsuarioController::class);
 });

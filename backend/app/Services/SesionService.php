@@ -39,7 +39,7 @@ class SesionService
     public function buscarPorToken(string $token): ?Sesion
     {
         return Sesion::query()
-            ->with('usuario')
+            ->with('usuario.roles')
             ->where('token_hash', $this->hash($token))
             ->first();
     }

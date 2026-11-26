@@ -6,6 +6,7 @@ use App\Auth\GuardSesion;
 use App\Persistencia\Postgres\ResolvedorCorreoUnicoPostgres;
 use App\Persistencia\ResolvedorCorreoUnico;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
@@ -23,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Fuera de producción, una carga diferida (N+1) o un atributo inexistente lanza
+        // una excepción: los errores aparecen en las pruebas y no en producción.
+        Model::shouldBeStrict(! $this->app->isProduction());
+
         Auth::viaRequest('token-sesion', fn (Request $request) => $this->app->make(GuardSesion::class)($request));
 
         $this->configurarLimitesDeTasa();

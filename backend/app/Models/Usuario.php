@@ -37,6 +37,16 @@ class Usuario extends Authenticatable
         'password',
     ];
 
+    /**
+     * Los mismos valores por defecto de la migración, para que un usuario recién
+     * creado los tenga sin volver a leerlo de la base.
+     */
+    protected $attributes = [
+        'session_active' => 'N',
+        'status' => 'ACTIVO',
+        'intentos_fallidos' => 0,
+    ];
+
     protected function casts(): array
     {
         return [
