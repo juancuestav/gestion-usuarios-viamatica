@@ -8,12 +8,16 @@ creado="$(crear_usuario "$(token_admin)" 'Pedro Pablo' 'Quiñónez Bravo')"
 correo="$(jq -r '.data.mail' <<<"$creado")"
 usuario="$(jq -r '.data.user_name' <<<"$creado")"
 
+# Solo cuenta un correo recibido después de la solicitud: Mailpit puede guardar
+# correos anteriores para la misma dirección (por ejemplo, tras reiniciar la base)
+desde="$(date -u +%Y-%m-%dT%H:%M:%S)"
 json -X POST "$API/auth/recuperar" -d "{\"identificador\":\"$usuario\"}" > /dev/null
 
 # El correo se envía después de responder: se espera a que llegue a Mailpit
 token=""
 for _ in $(seq 20); do
-    id_mensaje="$(curl -s "$MAILPIT/api/v1/search" --get --data-urlencode "query=to:\"$correo\"" | jq -r '.messages[0].ID // empty')"
+    id_mensaje="$(curl -s "$MAILPIT/api/v1/search" --get --data-urlencode "query=to:\"$correo\"" \
+        | jq -r --arg desde "$desde" '[.messages[] | select(.Created >= $desde)][0].ID // empty')"
     if [[ -n "$id_mensaje" ]]; then
         token="$(curl -s "$MAILPIT/api/v1/message/$id_mensaje" | jq -r '.Text' | grep -oE 'token=[A-Za-z0-9]+' | head -1 | cut -d= -f2)"
         break
