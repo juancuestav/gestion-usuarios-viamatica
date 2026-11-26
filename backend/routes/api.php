@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BienvenidaController;
+use App\Http\Controllers\Api\V1\CargaMasivaController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\RecuperacionPasswordController;
@@ -30,4 +31,6 @@ Route::middleware('auth:api')->group(function () {
     Route::apiResource('usuarios', UsuarioController::class);
     Route::post('usuarios/{usuario}/desbloquear', [UsuarioController::class, 'desbloquear']);
     Route::post('usuarios/{usuario}/revocar-sesion', [UsuarioController::class, 'revocarSesion']);
+
+    Route::post('cargas-masivas', CargaMasivaController::class);
 });

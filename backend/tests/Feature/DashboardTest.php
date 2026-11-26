@@ -100,7 +100,7 @@ class DashboardTest extends TestCase
         $rutasAdmin = $this->comoUsuario(Usuario::factory()->administrador()->create())->getJson('/api/v1/menu')->json('data.*.ruta');
         $rutasComun = $this->comoUsuario(Usuario::factory()->comun()->create())->getJson('/api/v1/menu')->json('data.*.ruta');
 
-        $this->assertSame(['/inicio', '/dashboard', '/usuarios'], $rutasAdmin);
+        $this->assertSame(['/inicio', '/dashboard', '/usuarios', '/carga-masiva'], $rutasAdmin);
         $this->assertNotContains('/dashboard', $rutasComun);
     }
 

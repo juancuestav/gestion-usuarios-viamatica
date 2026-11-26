@@ -81,9 +81,9 @@ class UsuarioService
     /**
      * @param  array{nombres: string, apellidos: string, identificacion: string, fecha_nacimiento: string, user_name: string, password: string}  $datos
      */
-    public function crear(array $datos): Usuario
+    public function crear(array $datos, ?string $origen = null): Usuario
     {
-        return $this->conReintentoPorCorreo(fn () => DB::transaction(function () use ($datos) {
+        return $this->conReintentoPorCorreo(fn () => DB::transaction(function () use ($datos, $origen) {
             $persona = Persona::create(array_intersect_key($datos, array_flip(self::CAMPOS_PERSONA)));
 
             // El correo se genera dentro de la transacción: el bloqueo de la función
@@ -101,9 +101,10 @@ class UsuarioService
 
             $usuario->load(['persona', 'roles']);
 
-            $this->auditoria->registrar(AccionAuditoria::UsuarioCreado, 'usuarios', $usuario->id_usuario, [
+            $this->auditoria->registrar(AccionAuditoria::UsuarioCreado, 'usuarios', $usuario->id_usuario, array_filter([
                 'despues' => $this->foto($usuario),
-            ]);
+                'origen' => $origen,
+            ]));
 
             return $usuario;
         }));
