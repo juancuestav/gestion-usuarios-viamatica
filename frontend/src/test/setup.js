@@ -20,3 +20,12 @@ if (!window.matchMedia) {
     dispatchEvent: () => false,
   })
 }
+
+// Radix Select usa la captura del puntero y desplaza la opción elegida a la vista
+if (!Element.prototype.hasPointerCapture) {
+  Element.prototype.hasPointerCapture = () => false
+  Element.prototype.releasePointerCapture = () => {}
+}
+if (!Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = () => {}
+}

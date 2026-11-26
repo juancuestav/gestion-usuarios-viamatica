@@ -11,5 +11,6 @@ export const PANTALLAS = {
   '/inicio': cargar(() => import('@/pages/inicio/Bienvenida'), 'Bienvenida'),
   '/dashboard': cargar(() => import('@/pages/dashboard/Dashboard'), 'Dashboard'),
   '/usuarios': cargar(() => import('@/pages/usuarios/Usuarios'), 'Usuarios'),
+  '/carga-masiva': cargar(() => import('@/pages/carga-masiva/CargaMasiva'), 'CargaMasiva'),
   '/mis-datos': cargar(() => import('@/pages/usuarios/MisDatos'), 'MisDatos'),
 }

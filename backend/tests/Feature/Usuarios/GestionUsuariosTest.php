@@ -80,7 +80,7 @@ class GestionUsuariosTest extends TestCase
             'identificación con letras' => ['identificacion', '12035749A1', 'La identificación debe tener exactamente 10 dígitos.'],
             'identificación con cuatro iguales' => ['identificacion', '0912222234', 'La identificación no puede tener cuatro dígitos iguales consecutivos.'],
             'nombres sin letras' => ['nombres', '1234', 'El campo nombres debe contener al menos una letra.'],
-            'fecha con otro formato' => ['fecha_nacimiento', '14/05/1990', 'El campo fecha de nacimiento debe tener el formato Y-m-d.'],
+            'fecha con otro formato' => ['fecha_nacimiento', '14/05/1990', 'Ingrese una fecha válida en el campo fecha de nacimiento.'],
         ];
     }
 

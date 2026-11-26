@@ -17,7 +17,7 @@ return [
     'confirmed' => 'La confirmación de :attribute no coincide.',
     'current_password' => 'La contraseña actual no es correcta.',
     'date' => 'El campo :attribute no es una fecha válida.',
-    'date_format' => 'El campo :attribute debe tener el formato :format.',
+    'date_format' => 'Ingrese una fecha válida en el campo :attribute.',
     'file' => 'El campo :attribute debe ser un archivo.',
     'in' => 'El valor seleccionado en :attribute no es válido.',
     'integer' => 'El campo :attribute debe ser un número entero.',
