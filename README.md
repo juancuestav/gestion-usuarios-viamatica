@@ -44,6 +44,13 @@ npm install
 npm run e2e                     # CAPTURAS=1 npm run e2e guarda capturas en docs/evidencias/capturas
 ```
 
+Concurrencia y plan de ejecución (con el stack de Docker levantado; requieren `curl` y `jq`):
+
+```bash
+./scripts/concurrencia/ejecutar-todo.sh       # sesión única, correos, bloqueo y token en paralelo
+docker compose exec -T db psql -U gestion -d gestion_usuarios < backend/database/sql/04_explain_indice.sql
+```
+
 ## Estructura
 
 ```
