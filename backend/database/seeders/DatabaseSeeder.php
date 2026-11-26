@@ -10,6 +10,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RolSeeder::class,
+            OpcionMenuSeeder::class,
         ]);
     }
 }

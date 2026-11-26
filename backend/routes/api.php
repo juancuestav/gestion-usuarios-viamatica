@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\MenuController;
 use App\Http\Controllers\Api\V1\RecuperacionPasswordController;
 use App\Http\Controllers\Api\V1\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,8 @@ Route::prefix('auth')->group(function () {
 });
 
 Route::middleware('auth:api')->group(function () {
+    Route::get('menu', [MenuController::class, 'index']);
+
     Route::apiResource('usuarios', UsuarioController::class);
     Route::post('usuarios/{usuario}/desbloquear', [UsuarioController::class, 'desbloquear']);
     Route::post('usuarios/{usuario}/revocar-sesion', [UsuarioController::class, 'revocarSesion']);

@@ -21,4 +21,9 @@ class Rol extends Model
     {
         return $this->belongsToMany(Usuario::class, 'rol_usuarios', 'id_rol', 'id_usuario');
     }
+
+    public function opciones(): BelongsToMany
+    {
+        return $this->belongsToMany(RolOpcion::class, 'rol_rol_opciones', 'id_rol', 'id_opcion');
+    }
 }
