@@ -35,6 +35,8 @@ class UsuarioResource extends JsonResource
             'permisos' => $this->when($actor !== null, fn () => [
                 'editar' => $actor->can('update', $this->resource),
                 'eliminar' => $actor->can('delete', $this->resource),
+                'desbloquear' => $actor->can('desbloquear', $this->resource),
+                'revocar_sesion' => $actor->can('revocarSesion', $this->resource),
             ]),
         ];
     }

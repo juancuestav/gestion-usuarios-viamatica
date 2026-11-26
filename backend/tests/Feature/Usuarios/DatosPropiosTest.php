@@ -39,7 +39,12 @@ class DatosPropiosTest extends TestCase
             ->getJson($this->ruta())
             ->assertOk()
             ->assertJsonPath('data.user_name', 'JPiguave01')
-            ->assertJsonPath('data.permisos', ['editar' => true, 'eliminar' => false]);
+            ->assertJsonPath('data.permisos', [
+                'editar' => true,
+                'eliminar' => false,
+                'desbloquear' => false,
+                'revocar_sesion' => false,
+            ]);
     }
 
     public function test_edita_sus_datos_personales(): void

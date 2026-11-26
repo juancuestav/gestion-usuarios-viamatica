@@ -21,4 +21,6 @@ Route::prefix('auth')->group(function () {
 
 Route::middleware('auth:api')->group(function () {
     Route::apiResource('usuarios', UsuarioController::class);
+    Route::post('usuarios/{usuario}/desbloquear', [UsuarioController::class, 'desbloquear']);
+    Route::post('usuarios/{usuario}/revocar-sesion', [UsuarioController::class, 'revocarSesion']);
 });

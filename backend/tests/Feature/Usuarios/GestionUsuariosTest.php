@@ -221,7 +221,12 @@ class GestionUsuariosTest extends TestCase
         $this->getJson(self::USUARIOS."/{$otroAdmin->id_usuario}")
             ->assertOk()
             ->assertJsonPath('data.es_administrador', true)
-            ->assertJsonPath('data.permisos', ['editar' => false, 'eliminar' => false]);
+            ->assertJsonPath('data.permisos', [
+                'editar' => false,
+                'eliminar' => false,
+                'desbloquear' => false,
+                'revocar_sesion' => false,
+            ]);
 
         $this->patchJson(self::USUARIOS."/{$otroAdmin->id_usuario}", ['nombres' => 'Otro'])->assertForbidden();
         $this->deleteJson(self::USUARIOS."/{$otroAdmin->id_usuario}")->assertForbidden();

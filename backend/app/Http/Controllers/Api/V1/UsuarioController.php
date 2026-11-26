@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Exceptions\OperacionNoAplicable;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Usuarios\ActualizarUsuarioRequest;
 use App\Http\Requests\Usuarios\CrearUsuarioRequest;
 use App\Http\Requests\Usuarios\ListarUsuariosRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Models\Usuario;
+use App\Services\BloqueoCuentaService;
 use App\Services\UsuarioService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -52,5 +54,25 @@ class UsuarioController extends Controller
         $this->usuarios->eliminar($usuario, $request->user());
 
         return response()->noContent();
+    }
+
+    public function desbloquear(Request $request, Usuario $usuario, BloqueoCuentaService $bloqueos): UsuarioResource
+    {
+        Gate::authorize('desbloquear', $usuario);
+
+        if (! $bloqueos->desbloquear($usuario, $request->user(), 'api')) {
+            throw new OperacionNoAplicable('La cuenta no está bloqueada.');
+        }
+
+        return $this->show($usuario->refresh());
+    }
+
+    public function revocarSesion(Request $request, Usuario $usuario): UsuarioResource
+    {
+        Gate::authorize('revocarSesion', $usuario);
+
+        $this->usuarios->revocarSesion($usuario, $request->user());
+
+        return $this->show($usuario->refresh());
     }
 }

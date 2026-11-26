@@ -37,6 +37,28 @@ class UsuarioPolicy
 
     public function delete(Usuario $actor, Usuario $usuario): bool
     {
+        return $this->administraA($actor, $usuario);
+    }
+
+    /**
+     * Un administrador bloqueado se desbloquea desde la consola (usuarios:desbloquear).
+     */
+    public function desbloquear(Usuario $actor, Usuario $usuario): bool
+    {
+        return $this->administraA($actor, $usuario);
+    }
+
+    public function revocarSesion(Usuario $actor, Usuario $usuario): bool
+    {
+        return $this->administraA($actor, $usuario);
+    }
+
+    /**
+     * Acciones administrativas: solo un administrador, solo sobre usuarios comunes
+     * y nunca sobre sí mismo.
+     */
+    private function administraA(Usuario $actor, Usuario $usuario): bool
+    {
         return $actor->esAdministrador()
             && ! $usuario->esAdministrador()
             && ! $actor->is($usuario);

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\AccionAuditoria;
 use App\Enums\MotivoCierreSesion;
 use App\Enums\NombreRol;
+use App\Exceptions\OperacionNoAplicable;
 use App\Models\Persona;
 use App\Models\Rol;
 use App\Models\Usuario;
@@ -175,6 +176,28 @@ class UsuarioService
 
             $this->auditoria->registrar(AccionAuditoria::UsuarioEliminado, 'usuarios', $usuario->id_usuario, [
                 'antes' => $foto,
+            ], $actor);
+        });
+    }
+
+    /**
+     * Cierra la sesión abierta de un usuario por decisión de un administrador.
+     */
+    public function revocarSesion(Usuario $usuario, Usuario $actor): void
+    {
+        DB::transaction(function () use ($usuario, $actor) {
+            $ahora = now();
+            $vigente = $this->sesiones->vigente($usuario, $ahora);
+
+            if ($vigente === null) {
+                throw new OperacionNoAplicable('El usuario no tiene una sesión activa.');
+            }
+
+            $this->sesiones->cerrar($vigente, MotivoCierreSesion::Revocada, $ahora);
+
+            $this->auditoria->registrar(AccionAuditoria::SesionRevocada, 'usuarios', $usuario->id_usuario, [
+                'id_session' => $vigente->id_session,
+                'motivo' => 'administrador',
             ], $actor);
         });
     }
