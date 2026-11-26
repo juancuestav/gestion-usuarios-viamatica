@@ -121,15 +121,24 @@ class UsuarioService
             $usuario->fill(array_intersect_key($datos, array_flip(['user_name', 'password'])))->save();
 
             $cambioPassword = array_key_exists('password', $datos);
+            $propia = $actor->is($usuario);
             $despues = $this->foto($usuario->refresh()->load(['persona', 'roles']));
             $campos = array_keys(array_diff_assoc($despues, $antes));
 
-            if ($cambioPassword) {
+            if ($cambioPassword && $propia) {
+                // El usuario cambió su propia contraseña: conserva su sesión actual
+                $this->auditoria->registrar(AccionAuditoria::ContrasenaCambiada, 'usuarios', $usuario->id_usuario, [
+                    'campos' => ['password'],
+                    'origen' => 'datos_propios',
+                ], $actor);
+            }
+
+            if ($cambioPassword && ! $propia) {
                 $campos[] = 'password';
 
                 // Si el administrador cambia la contraseña de otro usuario, quien tuviera
                 // su sesión abierta pierde el acceso
-                $vigente = $actor->is($usuario) ? null : $this->sesiones->vigente($usuario, now());
+                $vigente = $this->sesiones->vigente($usuario, now());
                 if ($vigente !== null) {
                     $this->sesiones->cerrar($vigente, MotivoCierreSesion::Revocada, now());
                 }

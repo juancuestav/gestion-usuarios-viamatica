@@ -15,6 +15,7 @@ return [
     'array' => 'El campo :attribute debe ser una lista.',
     'boolean' => 'El campo :attribute debe ser verdadero o falso.',
     'confirmed' => 'La confirmación de :attribute no coincide.',
+    'current_password' => 'La contraseña actual no es correcta.',
     'date' => 'El campo :attribute no es una fecha válida.',
     'date_format' => 'El campo :attribute debe tener el formato :format.',
     'file' => 'El campo :attribute debe ser un archivo.',

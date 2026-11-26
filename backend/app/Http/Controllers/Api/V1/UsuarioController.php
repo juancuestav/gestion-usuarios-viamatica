@@ -42,7 +42,7 @@ class UsuarioController extends Controller
 
     public function update(ActualizarUsuarioRequest $request, Usuario $usuario): UsuarioResource
     {
-        return new UsuarioResource($this->usuarios->actualizar($usuario, $request->validated(), $request->user()));
+        return new UsuarioResource($this->usuarios->actualizar($usuario, $request->datos(), $request->user()));
     }
 
     public function destroy(Request $request, Usuario $usuario): Response
