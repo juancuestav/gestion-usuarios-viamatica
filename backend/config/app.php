@@ -68,6 +68,13 @@ return [
     'timezone' => 'UTC',
 
     /*
+    | Las fechas se guardan en UTC. Esta zona define qué es "hoy" para los
+    | indicadores y en qué hora se muestran las fechas al usuario.
+    */
+
+    'zona_horaria_local' => env('APP_ZONA_HORARIA_LOCAL', 'America/Guayaquil'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

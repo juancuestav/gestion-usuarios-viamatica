@@ -3,12 +3,14 @@
 namespace App\Providers;
 
 use App\Auth\GuardSesion;
+use App\Models\Usuario;
 use App\Persistencia\Postgres\ResolvedorCorreoUnicoPostgres;
 use App\Persistencia\ResolvedorCorreoUnico;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -29,6 +31,8 @@ class AppServiceProvider extends ServiceProvider
         Model::shouldBeStrict(! $this->app->isProduction());
 
         Auth::viaRequest('token-sesion', fn (Request $request) => $this->app->make(GuardSesion::class)($request));
+
+        Gate::define('ver-dashboard', fn (Usuario $usuario) => $usuario->esAdministrador());
 
         $this->configurarLimitesDeTasa();
     }
