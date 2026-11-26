@@ -7,10 +7,19 @@ const fechaHora = new Intl.DateTimeFormat('es-EC', {
   timeZone: ZONA_HORARIA,
 })
 
+const fechaLocal = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZone: ZONA_HORARIA })
+
 const soloFecha = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZone: 'UTC' })
 
 export function formatearFechaHora(iso) {
   return iso ? fechaHora.format(new Date(iso)) : '—'
+}
+
+/**
+ * Día local de un instante (por ejemplo, el inicio de un periodo del dashboard).
+ */
+export function formatearDiaLocal(iso) {
+  return iso ? fechaLocal.format(new Date(iso)) : '—'
 }
 
 /**

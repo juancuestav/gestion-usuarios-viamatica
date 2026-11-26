@@ -9,6 +9,7 @@ const cargar = (importar, nombre) => lazy(() => importar().then((modulo) => ({ d
  */
 export const PANTALLAS = {
   '/inicio': cargar(() => import('@/pages/inicio/Bienvenida'), 'Bienvenida'),
+  '/dashboard': cargar(() => import('@/pages/dashboard/Dashboard'), 'Dashboard'),
   '/usuarios': cargar(() => import('@/pages/usuarios/Usuarios'), 'Usuarios'),
   '/mis-datos': cargar(() => import('@/pages/usuarios/MisDatos'), 'MisDatos'),
 }

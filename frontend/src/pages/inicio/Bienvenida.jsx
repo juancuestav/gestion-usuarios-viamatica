@@ -96,7 +96,7 @@ function UltimaSesion({ anterior, actual }) {
         <CardTitle>Última sesión</CardTitle>
         <CardDescription>
           Sesión actual iniciada el {formatearFechaHora(actual.fecha_ingreso)}
-          {actual.ip && ` desde ${actual.ip}`}.
+          {actual.ip && ` desde la dirección ${actual.ip}`}
         </CardDescription>
       </CardHeader>
       <CardContent>
