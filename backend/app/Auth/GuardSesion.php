@@ -44,6 +44,7 @@ class GuardSesion
             return null;
         }
 
+        $this->sesiones->registrarActividad($sesion, $ahora);
         $request->attributes->set(self::ATRIBUTO_SESION, $sesion);
 
         return $sesion->usuario;

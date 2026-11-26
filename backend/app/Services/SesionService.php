@@ -73,6 +73,51 @@ class SesionService
     }
 
     /**
+     * Desliza la expiración con la actividad. Escribe como máximo una vez por minuto
+     * y solo si la sesión sigue vigente: el UPDATE condicional impide reabrir una
+     * sesión que otra solicitud acaba de cerrar.
+     */
+    public function registrarActividad(Sesion $sesion, CarbonInterface $ahora): void
+    {
+        $nuevoCierre = $this->cierrePrevisto($sesion->fecha_ingreso, $ahora);
+
+        if ($nuevoCierre->lessThan($sesion->fecha_cierre->copy()->addMinute())) {
+            return;
+        }
+
+        $actualizadas = Sesion::query()
+            ->whereKey($sesion->id_session)
+            ->where('fecha_cierre', '>', $ahora)
+            ->update(['fecha_cierre' => $nuevoCierre]);
+
+        if ($actualizadas === 1) {
+            $sesion->fecha_cierre = $nuevoCierre;
+            $sesion->syncOriginalAttribute('fecha_cierre');
+        }
+    }
+
+    /**
+     * Cierra el ciclo de las sesiones que vencieron por tiempo: les asigna el motivo
+     * EXPIRADA y apaga el indicador session_active de quienes ya no tienen sesión.
+     *
+     * @return array{sesiones: int, usuarios: int}
+     */
+    public function sincronizarExpiradas(CarbonInterface $ahora): array
+    {
+        $sesiones = Sesion::query()
+            ->whereNull('motivo_cierre')
+            ->where('fecha_cierre', '<=', $ahora)
+            ->update(['motivo_cierre' => MotivoCierreSesion::Expirada->value]);
+
+        $usuarios = Usuario::withTrashed()
+            ->where('session_active', 'S')
+            ->whereDoesntHave('sesiones', fn ($query) => $query->vigentes($ahora))
+            ->update(['session_active' => 'N']);
+
+        return ['sesiones' => $sesiones, 'usuarios' => $usuarios];
+    }
+
+    /**
      * Cierre previsto: la expiración por inactividad, sin pasar del tiempo máximo.
      */
     public function cierrePrevisto(CarbonInterface $fechaIngreso, CarbonInterface $ultimaActividad): CarbonInterface
