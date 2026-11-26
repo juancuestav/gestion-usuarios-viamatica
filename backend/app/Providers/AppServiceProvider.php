@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Auth\GuardSesion;
+use App\Persistencia\Postgres\ResolvedorCorreoUnicoPostgres;
+use App\Persistencia\ResolvedorCorreoUnico;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,6 +13,14 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /**
+     * SQL que depende del motor, detrás de interfaces: migrar de motor consiste en
+     * reemplazar estas implementaciones.
+     */
+    public array $bindings = [
+        ResolvedorCorreoUnico::class => ResolvedorCorreoUnicoPostgres::class,
+    ];
+
     public function boot(): void
     {
         Auth::viaRequest('token-sesion', fn (Request $request) => $this->app->make(GuardSesion::class)($request));
