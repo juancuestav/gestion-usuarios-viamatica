@@ -12,14 +12,14 @@ import { aplicarErroresDelServidor } from '@/lib/errores'
 import { esquemaUsuario } from '@/lib/validaciones'
 
 const CAMPOS_POR_MODO = {
-  crear: ['nombres', 'apellidos', 'identificacion', 'fecha_nacimiento', 'user_name', 'password', 'password_confirmation'],
+  crear: ['nombres', 'apellidos', 'identificacion', 'fecha_nacimiento', 'password', 'password_confirmation'],
   editar: ['nombres', 'apellidos', 'identificacion', 'fecha_nacimiento', 'user_name', 'password', 'password_confirmation'],
   propio: ['nombres', 'apellidos', 'fecha_nacimiento', 'password_actual', 'password', 'password_confirmation'],
 }
 
 /**
  * Formulario del usuario en tres modos:
- * - crear: alta de un usuario común (administrador).
+ * - crear: alta de un usuario común (administrador). El usuario y el correo los genera la API.
  * - editar: un administrador sobre un usuario común.
  * - propio: el usuario sobre su propia cuenta (datos personales y contraseña).
  *
@@ -90,7 +90,7 @@ export function FormularioUsuario({ id, modo, usuario, onGuardado, onEnviando })
             <Input {...props} inputMode="numeric" maxLength={10} className="font-mono" />
           ))}
         {campo('fecha_nacimiento', 'Fecha de nacimiento', (props) => <Input {...props} type="date" />)}
-        {modo !== 'propio' && (
+        {modo === 'editar' && (
           <div className="sm:col-span-2">
             {campo('user_name', 'Usuario', (props) => <Input {...props} autoComplete="off" />, {
               descripcion: 'Entre 8 y 20 letras o números, con al menos una mayúscula y un número.',

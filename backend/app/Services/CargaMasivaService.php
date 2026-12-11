@@ -27,13 +27,15 @@ class CargaMasivaService
 
     public const ERROR = 'ERROR';
 
-    /** Columna del archivo → campo del alta. */
+    /**
+     * Columna del archivo → campo del alta. El usuario y el correo se generan; si el
+     * archivo trae una columna "usuario", se ignora.
+     */
     private const CAMPOS = [
         'identificacion' => 'identificacion',
         'nombres' => 'nombres',
         'apellidos' => 'apellidos',
         'fecha_nacimiento' => 'fecha_nacimiento',
-        'usuario' => 'user_name',
         'contrasena' => 'password',
     ];
 
@@ -109,7 +111,7 @@ class CargaMasivaService
         }
         $datos['fecha_nacimiento'] = LectorArchivo::normalizarFecha($datos['fecha_nacimiento']);
 
-        $resultado = ['identificacion' => $datos['identificacion'], 'usuario' => $datos['user_name']];
+        $resultado = ['identificacion' => $datos['identificacion'], 'usuario' => null];
 
         if ($this->yaRegistrada($datos['identificacion'])) {
             return [...$resultado, 'estado' => self::OMITIDA, 'mensaje' => 'La identificación ya está registrada; la fila se omitió.'];
@@ -123,13 +125,14 @@ class CargaMasivaService
         try {
             $usuario = $this->usuarios->crear($validador->validated(), 'carga_masiva');
         } catch (UniqueConstraintViolationException) {
-            // Otra carga o un alta simultánea registró los mismos datos entre la validación y el INSERT
+            // Otra carga o un alta simultánea registró la misma identificación entre la
+            // validación y el INSERT, o se agotaron los reintentos del usuario o el correo
             return $this->yaRegistrada($datos['identificacion'])
                 ? [...$resultado, 'estado' => self::OMITIDA, 'mensaje' => 'La identificación ya está registrada; la fila se omitió.']
-                : [...$resultado, 'estado' => self::ERROR, 'mensaje' => 'El usuario ya está registrado.', 'errores' => ['usuario' => ['El usuario ya está registrado.']]];
+                : [...$resultado, 'estado' => self::ERROR, 'mensaje' => 'No se pudo crear el usuario. Vuelva a procesar el archivo.'];
         }
 
-        return [...$resultado, 'estado' => self::CREADA, 'mensaje' => 'Usuario creado.', 'correo' => $usuario->mail];
+        return [...$resultado, 'usuario' => $usuario->user_name, 'estado' => self::CREADA, 'mensaje' => 'Usuario creado.', 'correo' => $usuario->mail];
     }
 
     private function yaRegistrada(string $identificacion): bool

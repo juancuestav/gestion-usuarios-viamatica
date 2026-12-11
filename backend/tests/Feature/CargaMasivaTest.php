@@ -20,7 +20,7 @@ class CargaMasivaTest extends TestCase
 {
     use IniciaSesion, RefreshDatabase;
 
-    private const ENCABEZADO = 'identificacion;nombres;apellidos;fecha_nacimiento;usuario;contrasena';
+    private const ENCABEZADO = 'identificacion;nombres;apellidos;fecha_nacimiento;contrasena';
 
     private Usuario $admin;
 
@@ -44,16 +44,18 @@ class CargaMasivaTest extends TestCase
     public function test_crea_los_usuarios_de_un_csv_de_excel_en_espanol(): void
     {
         // Excel en español separa con punto y coma, agrega BOM y puede usar encabezados con tildes
-        $contenido = "\u{FEFF}Identificación;Nombres;Apellidos;Fecha de nacimiento;Usuario;Contraseña\n"
-            ."1203574901;Juan Alberto;Piguave Loor;14/05/1990;JPiguave01;Clave#2026\n"
-            ."0912345678;María José;Pincay Tomalá;1988-11-02;MPincay02;Clave#2026\n";
+        $contenido = "\u{FEFF}Identificación;Nombres;Apellidos;Fecha de nacimiento;Contraseña\n"
+            ."1203574901;Juan Alberto;Piguave Loor;14/05/1990;Clave#2026\n"
+            ."0912345678;María José;Pincay Tomalá;1988-11-02;Clave#2026\n";
 
         $respuesta = $this->cargar(UploadedFile::fake()->createWithContent('usuarios.csv', $contenido))
             ->assertOk()
             ->assertJsonPath('data.resumen', ['total' => 2, 'creadas' => 2, 'omitidas' => 0, 'con_error' => 0])
             ->assertJsonPath('data.filas.0.fila', 2)
             ->assertJsonPath('data.filas.0.estado', 'CREADA')
+            ->assertJsonPath('data.filas.0.usuario', 'JPiguave01')
             ->assertJsonPath('data.filas.0.correo', 'jpiguavel@mail.com')
+            ->assertJsonPath('data.filas.1.usuario', 'MPincay01')
             ->assertJsonPath('data.filas.1.correo', 'mpincayt@mail.com');
 
         $usuario = Usuario::query()->where('user_name', 'JPiguave01')->sole();
@@ -66,9 +68,9 @@ class CargaMasivaTest extends TestCase
     public function test_reporta_los_errores_de_cada_fila_sin_afectar_a_las_demas(): void
     {
         $respuesta = $this->cargar($this->csv([
-            '1203574901;Juan Alberto;Piguave Loor;1990-05-14;JPiguave01;Clave#2026',
-            '0911112222;Ana;Zambrano Mora;31/02/1990;azambrano;clave2026',
-            '1712345679;Luis;Cedeño Vera;1985-01-20;LCedeno03;Clave#2026',
+            '1203574901;Juan Alberto;Piguave Loor;1990-05-14;Clave#2026',
+            '0911112222;Ana;Zambrano Mora;31/02/1990;clave2026',
+            '1712345679;Luis;Cedeño Vera;1985-01-20;Clave#2026',
         ]))->assertOk();
 
         $respuesta->assertJsonPath('data.resumen', ['total' => 3, 'creadas' => 2, 'omitidas' => 0, 'con_error' => 1])
@@ -78,7 +80,7 @@ class CargaMasivaTest extends TestCase
             ->assertJsonPath('data.filas.2.estado', 'CREADA');
 
         $this->assertEqualsCanonicalizing(
-            ['identificacion', 'fecha_nacimiento', 'usuario', 'contrasena'],
+            ['identificacion', 'fecha_nacimiento', 'contrasena'],
             array_keys($respuesta->json('data.filas.1.errores')),
         );
         $this->assertFalse(Persona::query()->where('identificacion', '0911112222')->exists());
@@ -87,8 +89,8 @@ class CargaMasivaTest extends TestCase
     public function test_reprocesar_el_mismo_archivo_no_duplica_usuarios(): void
     {
         $filas = [
-            '1203574901;Juan Alberto;Piguave Loor;1990-05-14;JPiguave01;Clave#2026',
-            '0912345678;María José;Pincay Tomalá;1988-11-02;MPincay02;Clave#2026',
+            '1203574901;Juan Alberto;Piguave Loor;1990-05-14;Clave#2026',
+            '0912345678;María José;Pincay Tomalá;1988-11-02;Clave#2026',
         ];
         $this->cargar($this->csv($filas))->assertJsonPath('data.resumen.creadas', 2);
 
@@ -103,29 +105,40 @@ class CargaMasivaTest extends TestCase
     public function test_una_identificacion_repetida_en_el_mismo_archivo_se_crea_una_sola_vez(): void
     {
         $this->cargar($this->csv([
-            '1203574901;Juan Alberto;Piguave Loor;1990-05-14;JPiguave01;Clave#2026',
-            '1203574901;Juan Alberto;Piguave Loor;1990-05-14;JPiguave09;Clave#2026',
+            '1203574901;Juan Alberto;Piguave Loor;1990-05-14;Clave#2026',
+            '1203574901;Juan Alberto;Piguave Loor;1990-05-14;Clave#2026',
         ]))
             ->assertOk()
             ->assertJsonPath('data.filas.0.estado', 'CREADA')
             ->assertJsonPath('data.filas.1.estado', 'OMITIDA');
     }
 
-    public function test_un_usuario_ya_registrado_con_otra_identificacion_es_un_error_de_la_fila(): void
+    public function test_un_homonimo_recibe_el_usuario_con_el_siguiente_numero(): void
     {
         Usuario::factory()->comun()->create(['user_name' => 'JPiguave01']);
 
-        $this->cargar($this->csv(['1203574901;Juan Alberto;Piguave Loor;1990-05-14;JPIGUAVE01;Clave#2026']))
+        $this->cargar($this->csv(['1203574901;Juan Alberto;Piguave Loor;1990-05-14;Clave#2026']))
             ->assertOk()
-            ->assertJsonPath('data.filas.0.estado', 'ERROR')
-            ->assertJsonPath('data.filas.0.errores.usuario.0', 'El usuario ya está registrado.');
+            ->assertJsonPath('data.filas.0.estado', 'CREADA')
+            ->assertJsonPath('data.filas.0.usuario', 'JPiguave02');
+    }
+
+    public function test_ignora_la_columna_usuario_de_un_archivo_anterior(): void
+    {
+        $contenido = "identificacion;nombres;apellidos;fecha_nacimiento;usuario;contrasena\n"
+            ."1203574901;Juan Alberto;Piguave Loor;1990-05-14;Elegido2026;Clave#2026\n";
+
+        $this->cargar(UploadedFile::fake()->createWithContent('usuarios.csv', $contenido))
+            ->assertOk()
+            ->assertJsonPath('data.filas.0.estado', 'CREADA')
+            ->assertJsonPath('data.filas.0.usuario', 'JPiguave01');
     }
 
     public function test_acepta_xlsx_con_fechas_e_identificaciones_numericas(): void
     {
         $ruta = tempnam(sys_get_temp_dir(), 'carga').'.xlsx';
         SimpleExcelWriter::create($ruta)
-            ->addRow(['identificacion' => 1203574901, 'nombres' => 'Juan Alberto', 'apellidos' => 'Piguave Loor', 'fecha_nacimiento' => new \DateTimeImmutable('1990-05-14'), 'usuario' => 'JPiguave01', 'contrasena' => 'Clave#2026'])
+            ->addRow(['identificacion' => 1203574901, 'nombres' => 'Juan Alberto', 'apellidos' => 'Piguave Loor', 'fecha_nacimiento' => new \DateTimeImmutable('1990-05-14'), 'contrasena' => 'Clave#2026'])
             ->close();
 
         $this->cargar(new UploadedFile($ruta, 'usuarios.xlsx', null, null, true))
@@ -139,7 +152,7 @@ class CargaMasivaTest extends TestCase
 
     public function test_convierte_a_utf8_un_csv_guardado_en_windows_1252(): void
     {
-        $contenido = mb_convert_encoding(self::ENCABEZADO."\n1712345679;José;Muñoz Cedeño;1985-01-20;JMunoz03;Clave#2026\n", 'Windows-1252', 'UTF-8');
+        $contenido = mb_convert_encoding(self::ENCABEZADO."\n1712345679;José;Muñoz Cedeño;1985-01-20;Clave#2026\n", 'Windows-1252', 'UTF-8');
 
         $this->cargar(UploadedFile::fake()->createWithContent('usuarios.csv', $contenido))
             ->assertOk()
@@ -156,7 +169,7 @@ class CargaMasivaTest extends TestCase
         $this->cargar(UploadedFile::fake()->createWithContent('usuarios.csv', $contenido))
             ->assertUnprocessable()
             ->assertJsonPath('codigo', 'ARCHIVO_NO_VALIDO')
-            ->assertJsonPath('mensaje', 'Al archivo le faltan columnas: fecha_nacimiento, usuario, contrasena.');
+            ->assertJsonPath('mensaje', 'Al archivo le faltan columnas: fecha_nacimiento, contrasena.');
     }
 
     public function test_rechaza_el_archivo_completo_si_supera_el_maximo_de_filas(): void
@@ -164,9 +177,9 @@ class CargaMasivaTest extends TestCase
         config(['carga_masiva.max_filas' => 2]);
 
         $this->cargar($this->csv([
-            '1203574901;Juan Alberto;Piguave Loor;1990-05-14;JPiguave01;Clave#2026',
-            '0912345678;María José;Pincay Tomalá;1988-11-02;MPincay02;Clave#2026',
-            '1712345679;Luis;Cedeño Vera;1985-01-20;LCedeno03;Clave#2026',
+            '1203574901;Juan Alberto;Piguave Loor;1990-05-14;Clave#2026',
+            '0912345678;María José;Pincay Tomalá;1988-11-02;Clave#2026',
+            '1712345679;Luis;Cedeño Vera;1985-01-20;Clave#2026',
         ]))
             ->assertUnprocessable()
             ->assertJsonPath('codigo', 'ARCHIVO_NO_VALIDO')
@@ -177,7 +190,7 @@ class CargaMasivaTest extends TestCase
 
     public function test_rechaza_un_archivo_sin_filas_o_de_otro_tipo(): void
     {
-        $this->cargar($this->csv(['', ';;;;;']))
+        $this->cargar($this->csv(['', ';;;;']))
             ->assertUnprocessable()
             ->assertJsonPath('mensaje', 'El archivo no contiene filas para procesar.');
 
@@ -188,7 +201,7 @@ class CargaMasivaTest extends TestCase
 
     public function test_audita_el_resumen_de_la_carga_sin_contrasenas(): void
     {
-        $this->cargar($this->csv(['1203574901;Juan Alberto;Piguave Loor;1990-05-14;JPiguave01;Clave#2026']))->assertOk();
+        $this->cargar($this->csv(['1203574901;Juan Alberto;Piguave Loor;1990-05-14;Clave#2026']))->assertOk();
 
         $resumen = Auditoria::query()->where('accion', AccionAuditoria::CargaMasivaProcesada)->sole();
         $this->assertSame($this->admin->id_usuario, $resumen->id_usuario);

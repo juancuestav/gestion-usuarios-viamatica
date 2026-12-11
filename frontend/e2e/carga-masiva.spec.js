@@ -7,10 +7,10 @@ const ARCHIVO = {
   name: 'usuarios.csv',
   mimeType: 'text/csv',
   buffer: csv([
-    ['1309475862', 'Rosa Elena', 'Chóez Mendoza', '12/04/1991', 'RChoez40', 'Clave#2026'],
-    ['0926384751', 'Pedro', 'Anchundia Pin', '1987-09-30', 'PAnchundia41', 'Clave#2026'],
-    ['0911112222', 'Ana', 'Zambrano', '31/02/1990', 'azambrano', 'clave2026'],
-    ['1203574901', 'Juan Alberto', 'Piguave Loor', '1990-05-14', 'JPiguave42', 'Clave#2026'],
+    ['1309475862', 'Rosa Elena', 'Chóez Mendoza', '12/04/1991', 'Clave#2026'],
+    ['0926384751', 'Pedro', 'Anchundia Pin', '1987-09-30', 'Clave#2026'],
+    ['0911112222', 'Ana', 'Zambrano', '31/02/1990', 'clave2026'],
+    ['1203574901', 'Juan Alberto', 'Piguave Loor', '1990-05-14', 'Clave#2026'],
   ]),
 }
 
@@ -28,6 +28,7 @@ test('valida cada fila, reporta los errores y no duplica al reprocesar', async (
   await expect(resumen(page, 'Creadas')).toHaveText('2')
   await expect(resumen(page, 'Omitidas')).toHaveText('1')
   await expect(resumen(page, 'Con error')).toHaveText('1')
+  await expect(tabla.getByRole('cell', { name: 'RChoez01' })).toBeVisible()
   await expect(tabla.getByText('rchoezm@mail.com')).toBeVisible()
   await expect(tabla.getByText('La identificación no puede tener cuatro dígitos iguales consecutivos.')).toBeVisible()
   await capturar(page, 'escritorio-12-carga-masiva')

@@ -814,7 +814,7 @@
                   "pm.test('responde 200', () => pm.response.to.have.status(200));",
                   "const { resumen } = pm.response.json().data;",
                   "pm.test('informa el resultado de cada fila', () => pm.expect(resumen.total).to.eql(8));",
-                  "pm.test('reporta las filas con error', () => pm.expect(resumen.con_error).to.eql(6));"
+                  "pm.test('reporta las filas con error', () => pm.expect(resumen.con_error).to.eql(5));"
                 ]
               }
             }

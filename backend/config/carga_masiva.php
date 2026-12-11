@@ -17,6 +17,6 @@ return [
 
     'tiempo_maximo_segundos' => (int) env('CARGA_MASIVA_TIEMPO_MAXIMO', 120),
 
-    'columnas' => ['identificacion', 'nombres', 'apellidos', 'fecha_nacimiento', 'usuario', 'contrasena'],
+    'columnas' => ['identificacion', 'nombres', 'apellidos', 'fecha_nacimiento', 'contrasena'],
 
 ];

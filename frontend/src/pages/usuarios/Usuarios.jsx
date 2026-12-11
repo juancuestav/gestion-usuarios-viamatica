@@ -151,7 +151,7 @@ export function Usuarios() {
 
   function alGuardar(guardado) {
     const creado = formulario.modo === 'crear'
-    toast.success(creado ? `Usuario creado. Correo asignado: ${guardado.mail}` : 'Cambios guardados.')
+    toast.success(creado ? `Usuario creado: ${guardado.user_name}. Correo asignado: ${guardado.mail}` : 'Cambios guardados.')
     if (guardado.id === actual.id) {
       actualizarUsuario(guardado)
     }

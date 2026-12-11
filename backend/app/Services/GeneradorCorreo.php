@@ -54,9 +54,12 @@ class GeneradorCorreo
     }
 
     /**
+     * Apellidos normalizados, con las partículas unidas y sin conectores. También
+     * los usa GeneradorUsuario.
+     *
      * @return list<string>
      */
-    private static function apellidos(string $texto): array
+    public static function apellidos(string $texto): array
     {
         $apellidos = [];
         $particulas = '';
@@ -88,7 +91,7 @@ class GeneradorCorreo
      *
      * @return list<string>
      */
-    private static function palabras(string $texto): array
+    public static function palabras(string $texto): array
     {
         $palabras = preg_split('/\s+/', Str::lower(Str::ascii($texto)), -1, PREG_SPLIT_NO_EMPTY);
 

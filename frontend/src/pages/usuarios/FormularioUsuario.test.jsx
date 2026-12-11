@@ -25,19 +25,19 @@ function renderizarFormulario(props) {
 }
 
 describe('formulario de usuario', () => {
-  it('al crear aplica las reglas del enunciado', async () => {
+  it('al crear aplica las reglas del enunciado y no pide el usuario, que se genera', async () => {
     const { interaccion } = renderizarFormulario({ modo: 'crear' })
+
+    expect(screen.queryByLabelText('Usuario')).not.toBeInTheDocument()
 
     await interaccion.type(screen.getByLabelText('Nombres'), 'Juan Alberto')
     await interaccion.type(screen.getByLabelText('Apellidos'), 'Piguave Loor')
     await interaccion.type(screen.getByLabelText('Identificación'), '0912222234')
-    await interaccion.type(screen.getByLabelText('Usuario'), 'usuario2026')
     await interaccion.type(screen.getByLabelText('Contraseña'), 'Clave#2026')
     await interaccion.type(screen.getByLabelText('Confirmar contraseña'), 'Otra#2026')
     await interaccion.click(screen.getByRole('button', { name: 'Enviar' }))
 
     expect(await screen.findByText('La identificación no puede tener cuatro dígitos iguales consecutivos.')).toBeInTheDocument()
-    expect(screen.getByText('El usuario debe tener al menos una letra mayúscula.')).toBeInTheDocument()
     expect(screen.getByText('La confirmación de contraseña no coincide.')).toBeInTheDocument()
     expect(screen.getByText('Ingrese una fecha de nacimiento válida.')).toBeInTheDocument()
   })

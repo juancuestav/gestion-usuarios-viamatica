@@ -42,7 +42,8 @@ class ReglasUsuario
     }
 
     /**
-     * Alta completa (persona y cuenta).
+     * Alta completa (persona y cuenta). El usuario y el correo no se reciben: se
+     * generan al crear la cuenta.
      */
     public static function creacion(): array
     {
@@ -51,7 +52,6 @@ class ReglasUsuario
             'apellidos' => ['required', ...self::apellidos()],
             'identificacion' => ['required', ...self::identificacion()],
             'fecha_nacimiento' => ['required', ...self::fechaNacimiento()],
-            'user_name' => ['required', ...self::userName()],
             'password' => ['required', ...self::password()],
         ];
     }

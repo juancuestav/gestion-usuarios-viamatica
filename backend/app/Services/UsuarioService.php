@@ -33,6 +33,7 @@ class UsuarioService
 
     public function __construct(
         private readonly GeneradorCorreo $correos,
+        private readonly GeneradorUsuario $nombresDeUsuario,
         private readonly SesionService $sesiones,
         private readonly AuditoriaService $auditoria,
     ) {}
@@ -79,18 +80,22 @@ class UsuarioService
     }
 
     /**
-     * @param  array{nombres: string, apellidos: string, identificacion: string, fecha_nacimiento: string, user_name: string, password: string}  $datos
+     * El nombre de usuario y el correo se generan a partir de los nombres y apellidos.
+     * Solo los datos de demostración fijan user_name, para mantener las credenciales
+     * documentadas; la API y la carga masiva nunca lo envían.
+     *
+     * @param  array{nombres: string, apellidos: string, identificacion: string, fecha_nacimiento: string, password: string, user_name?: string}  $datos
      */
     public function crear(array $datos, ?string $origen = null): Usuario
     {
         return $this->conReintentoPorCorreo(fn () => DB::transaction(function () use ($datos, $origen) {
             $persona = Persona::create(array_intersect_key($datos, array_flip(self::CAMPOS_PERSONA)));
 
-            // El correo se genera dentro de la transacción: el bloqueo de la función
-            // se mantiene hasta que el INSERT queda confirmado.
+            // El usuario y el correo se generan dentro de la transacción: sus bloqueos
+            // se mantienen hasta que el INSERT queda confirmado.
             $usuario = Usuario::create([
                 'id_persona' => $persona->id_persona,
-                'user_name' => $datos['user_name'],
+                'user_name' => $datos['user_name'] ?? $this->nombresDeUsuario->generar($datos['nombres'], $datos['apellidos']),
                 'password' => $datos['password'],
                 'mail' => $this->correos->generar($datos['nombres'], $datos['apellidos']),
             ]);
@@ -220,9 +225,9 @@ class UsuarioService
     }
 
     /**
-     * El UNIQUE de mail es la última defensa de la generación de correos. Si salta
-     * (por ejemplo, por un correo insertado por fuera de la aplicación), la creación
-     * se reintenta y la función asigna el siguiente sufijo libre.
+     * Los UNIQUE de mail y de user_name son la última defensa de la generación de
+     * correos y usuarios. Si saltan (por ejemplo, por un valor insertado por fuera de
+     * la aplicación), la creación se reintenta y se asigna el siguiente número libre.
      */
     private function conReintentoPorCorreo(callable $operacion, int $intentos = 3): Usuario
     {
@@ -230,7 +235,7 @@ class UsuarioService
             try {
                 return $operacion();
             } catch (UniqueConstraintViolationException $e) {
-                if ($e->index !== 'usuarios_mail_unique' || $intento >= $intentos) {
+                if (! in_array($e->index, ['usuarios_mail_unique', 'usuarios_user_name_unique'], true) || $intento >= $intentos) {
                     throw $e;
                 }
             }

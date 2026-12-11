@@ -30,7 +30,7 @@ class GestionUsuariosTest extends TestCase
         $this->admin = Usuario::factory()->administrador()->create(['user_name' => 'Admin2026']);
     }
 
-    public function test_el_administrador_crea_un_usuario_comun_con_el_correo_generado(): void
+    public function test_el_administrador_crea_un_usuario_comun_con_el_usuario_y_el_correo_generados(): void
     {
         // 1203574901 es la cédula del enunciado: se acepta aunque no cumpla el módulo 10
         $respuesta = $this->comoUsuario($this->admin)->postJson(self::USUARIOS, $this->datosValidos());
@@ -51,7 +51,7 @@ class GestionUsuariosTest extends TestCase
         $this->assertStringNotContainsString('Usuario#2026', $auditoria->getRawOriginal('datos'));
     }
 
-    public function test_un_homonimo_recibe_el_correo_con_sufijo_numerico(): void
+    public function test_un_homonimo_recibe_el_usuario_y_el_correo_con_el_siguiente_numero(): void
     {
         $this->comoUsuario($this->admin);
 
@@ -60,18 +60,32 @@ class GestionUsuariosTest extends TestCase
             'nombres' => 'José Luis',
             'apellidos' => 'Piguave Lucas',
             'identificacion' => '1309876541',
-            'user_name' => 'JLPiguave02',
-        ]))->assertCreated()->assertJsonPath('data.mail', 'jpiguavel1@mail.com');
+        ]))
+            ->assertCreated()
+            ->assertJsonPath('data.user_name', 'JPiguave02')
+            ->assertJsonPath('data.mail', 'jpiguavel1@mail.com');
+    }
+
+    public function test_ignora_el_usuario_que_llegue_en_la_solicitud(): void
+    {
+        $this->comoUsuario($this->admin)->postJson(self::USUARIOS, $this->datosValidos(['user_name' => 'Elegido2026']))
+            ->assertCreated()
+            ->assertJsonPath('data.user_name', 'JPiguave01');
+    }
+
+    public function test_el_usuario_generado_no_repite_uno_existente_sin_distinguir_mayusculas_ni_uno_eliminado(): void
+    {
+        Usuario::factory()->create(['user_name' => 'JPIGUAVE01']);
+        Usuario::factory()->create(['user_name' => 'jpiguave02'])->delete();
+
+        $this->comoUsuario($this->admin)->postJson(self::USUARIOS, $this->datosValidos())
+            ->assertCreated()
+            ->assertJsonPath('data.user_name', 'JPiguave03');
     }
 
     public static function datosInvalidos(): array
     {
         return [
-            'usuario corto' => ['user_name', 'Corto1A', 'El usuario debe tener entre 8 y 20 caracteres, solo letras y números.'],
-            'usuario largo' => ['user_name', 'Usuario12345678901234', 'El usuario debe tener entre 8 y 20 caracteres, solo letras y números.'],
-            'usuario con símbolo' => ['user_name', 'Usuario_2026', 'El usuario debe tener entre 8 y 20 caracteres, solo letras y números.'],
-            'usuario sin mayúscula' => ['user_name', 'usuario2026', 'El usuario debe tener al menos una letra mayúscula.'],
-            'usuario sin número' => ['user_name', 'UsuarioNuevo', 'El usuario debe tener al menos un número.'],
             'contraseña corta' => ['password', 'Corta#1', 'La contraseña debe tener al menos 8 caracteres.'],
             'contraseña sin mayúscula' => ['password', 'sinmayuscula#1', 'La contraseña debe tener al menos una letra mayúscula.'],
             'contraseña sin signo' => ['password', 'SinSigno2026', 'La contraseña debe tener al menos un signo, por ejemplo # $ % & *.'],
@@ -104,7 +118,7 @@ class GestionUsuariosTest extends TestCase
 
         $this->postJson(self::USUARIOS, [])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['nombres', 'apellidos', 'identificacion', 'fecha_nacimiento', 'user_name', 'password'], 'errores');
+            ->assertJsonValidationErrors(['nombres', 'apellidos', 'identificacion', 'fecha_nacimiento', 'password'], 'errores');
 
         $this->postJson(self::USUARIOS, $this->datosValidos(['password_confirmation' => 'Otra#Clave1']))
             ->assertUnprocessable()
@@ -120,26 +134,49 @@ class GestionUsuariosTest extends TestCase
             ->assertJsonPath('errores.identificacion', ['La identificación ya está registrada.']);
     }
 
-    public function test_el_usuario_es_unico_sin_distinguir_mayusculas(): void
+    public static function usuariosInvalidos(): array
+    {
+        return [
+            'usuario corto' => ['Corto1A', 'El usuario debe tener entre 8 y 20 caracteres, solo letras y números.'],
+            'usuario largo' => ['Usuario12345678901234', 'El usuario debe tener entre 8 y 20 caracteres, solo letras y números.'],
+            'usuario con símbolo' => ['Usuario_2026', 'El usuario debe tener entre 8 y 20 caracteres, solo letras y números.'],
+            'usuario sin mayúscula' => ['usuario2026', 'El usuario debe tener al menos una letra mayúscula.'],
+            'usuario sin número' => ['UsuarioNuevo', 'El usuario debe tener al menos un número.'],
+        ];
+    }
+
+    #[DataProvider('usuariosInvalidos')]
+    public function test_al_editar_aplica_las_reglas_del_usuario(string $valor, string $mensaje): void
+    {
+        $usuario = $this->crearComun('Juan', 'Piguave Loor', '1203574901');
+
+        $this->comoUsuario($this->admin)->patchJson(self::USUARIOS."/{$usuario->id_usuario}", ['user_name' => $valor])
+            ->assertUnprocessable()
+            ->assertJsonPath('codigo', 'VALIDACION')
+            ->assertJsonPath('errores.user_name', [$mensaje]);
+    }
+
+    public function test_al_editar_el_usuario_es_unico_sin_distinguir_mayusculas(): void
     {
         Usuario::factory()->create(['user_name' => 'JPiguave01']);
+        $usuario = $this->crearComun('Juan', 'Piguave Loor', '1203574901');
 
-        $this->comoUsuario($this->admin)->postJson(self::USUARIOS, $this->datosValidos(['user_name' => 'JPIGUAVE01']))
+        $this->comoUsuario($this->admin)->patchJson(self::USUARIOS."/{$usuario->id_usuario}", ['user_name' => 'JPIGUAVE01'])
             ->assertUnprocessable()
             ->assertJsonPath('errores.user_name', ['El usuario ya está registrado.']);
     }
 
-    public function test_no_se_reutilizan_la_identificacion_ni_el_usuario_de_una_cuenta_eliminada(): void
+    public function test_no_se_reutiliza_la_identificacion_de_una_cuenta_eliminada(): void
     {
         $eliminado = Usuario::factory()
             ->for(Persona::factory()->state(['identificacion' => '1203574901']))
-            ->create(['user_name' => 'JPiguave01']);
+            ->create();
         $eliminado->delete();
         $eliminado->persona->delete();
 
         $this->comoUsuario($this->admin)->postJson(self::USUARIOS, $this->datosValidos())
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['identificacion', 'user_name'], 'errores');
+            ->assertJsonValidationErrors(['identificacion'], 'errores');
     }
 
     public function test_lista_paginada_desde_el_servidor(): void
@@ -319,7 +356,7 @@ class GestionUsuariosTest extends TestCase
         $this->comoUsuario($comun);
 
         $this->getJson(self::USUARIOS)->assertForbidden();
-        $this->postJson(self::USUARIOS, $this->datosValidos(['identificacion' => '1309876543', 'user_name' => 'Nuevo2026']))->assertForbidden();
+        $this->postJson(self::USUARIOS, $this->datosValidos(['identificacion' => '1309876543']))->assertForbidden();
         $this->getJson(self::USUARIOS."/{$otro->id_usuario}")->assertForbidden();
         $this->patchJson(self::USUARIOS."/{$otro->id_usuario}", ['nombres' => 'X'])->assertForbidden();
         $this->deleteJson(self::USUARIOS."/{$otro->id_usuario}")->assertForbidden();
@@ -337,7 +374,6 @@ class GestionUsuariosTest extends TestCase
             'apellidos' => 'Piguave Loor',
             'identificacion' => '1203574901',
             'fecha_nacimiento' => '1990-05-14',
-            'user_name' => 'JPiguave01',
             'password' => 'Usuario#2026',
             'password_confirmation' => 'Usuario#2026',
         ], $cambios);

@@ -37,7 +37,7 @@ test.describe('mantenimiento de usuarios', () => {
     await expect(tabla.getByText('Bloqueado', { exact: true })).toHaveCount((await filas(page).count()) - 1)
   })
 
-  test('crea un usuario y le asigna el correo con sufijo si ya existe', async ({ page }) => {
+  test('crea un usuario y le genera el usuario y el correo con el siguiente número', async ({ page }) => {
     await page.getByRole('button', { name: 'Nuevo usuario' }).click()
     const dialogo = page.getByRole('dialog', { name: 'Nuevo usuario' })
 
@@ -50,15 +50,15 @@ test.describe('mantenimiento de usuarios', () => {
     await dialogo.getByLabel('Apellidos').fill('Piguave Lino')
     await dialogo.getByLabel('Identificación').fill('1306728495')
     await dialogo.getByLabel('Fecha de nacimiento').fill('1991-06-15')
-    await dialogo.getByLabel('Usuario', { exact: true }).fill('JPiguave27')
+    await expect(dialogo.getByLabel('Usuario', { exact: true })).toHaveCount(0)
     await dialogo.getByLabel('Contraseña', { exact: true }).fill('Usuario#2026')
     await dialogo.getByLabel('Confirmar contraseña').fill('Usuario#2026')
     await capturar(page, 'escritorio-09-nuevo-usuario')
     await dialogo.getByRole('button', { name: 'Crear usuario' }).click()
 
-    // jpiguavel y jpiguavel1 ya existen
-    await expect(page.getByText('Usuario creado. Correo asignado: jpiguavel2@mail.com')).toBeVisible()
-    await buscar(page, 'JPiguave27')
+    // JPiguave01 y 02, y jpiguavel y jpiguavel1, ya existen en los datos de demostración
+    await expect(page.getByText('Usuario creado: JPiguave03. Correo asignado: jpiguavel2@mail.com')).toBeVisible()
+    await buscar(page, 'JPiguave03')
     await expect(page.getByRole('cell', { name: 'jpiguavel2@mail.com' })).toBeVisible()
   })
 
@@ -69,7 +69,6 @@ test.describe('mantenimiento de usuarios', () => {
     await dialogo.getByLabel('Apellidos').fill('Piguave Loor')
     await dialogo.getByLabel('Identificación').fill('1203574901')
     await dialogo.getByLabel('Fecha de nacimiento').fill('1990-05-14')
-    await dialogo.getByLabel('Usuario', { exact: true }).fill('JPiguave99')
     await dialogo.getByLabel('Contraseña', { exact: true }).fill('Usuario#2026')
     await dialogo.getByLabel('Confirmar contraseña').fill('Usuario#2026')
     await dialogo.getByRole('button', { name: 'Crear usuario' }).click()

@@ -88,7 +88,6 @@ export function esquemaUsuario(modo) {
       .object({
         ...personales,
         identificacion: reglaIdentificacion,
-        user_name: reglaUsuario,
         password: reglaPassword,
         password_confirmation: z.string(),
       })

@@ -5,7 +5,9 @@ namespace App\Providers;
 use App\Auth\GuardSesion;
 use App\Models\Usuario;
 use App\Persistencia\Postgres\ResolvedorCorreoUnicoPostgres;
+use App\Persistencia\Postgres\ResolvedorUsuarioUnicoPostgres;
 use App\Persistencia\ResolvedorCorreoUnico;
+use App\Persistencia\ResolvedorUsuarioUnico;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -22,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public array $bindings = [
         ResolvedorCorreoUnico::class => ResolvedorCorreoUnicoPostgres::class,
+        ResolvedorUsuarioUnico::class => ResolvedorUsuarioUnicoPostgres::class,
     ];
 
     public function boot(): void

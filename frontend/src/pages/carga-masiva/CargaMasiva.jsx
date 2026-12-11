@@ -15,7 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { formatearNumero } from '@/lib/formato'
 import { cn } from '@/lib/utils'
 
-const COLUMNAS = ['identificacion', 'nombres', 'apellidos', 'fecha_nacimiento', 'usuario', 'contrasena']
+const COLUMNAS = ['identificacion', 'nombres', 'apellidos', 'fecha_nacimiento', 'contrasena']
 const EXTENSIONES = ['csv', 'xlsx']
 
 const ESTADOS = {
@@ -102,7 +102,7 @@ export function CargaMasiva() {
               ))}
             </ul>
             <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
-              <li>Fecha de nacimiento como AAAA-MM-DD o DD/MM/AAAA. El correo se genera automáticamente.</li>
+              <li>Fecha de nacimiento como AAAA-MM-DD o DD/MM/AAAA. El usuario y el correo se generan automáticamente.</li>
               <li>
                 Las filas cuya identificación ya está registrada se omiten: puede volver a subir el mismo archivo sin
                 duplicar usuarios.
