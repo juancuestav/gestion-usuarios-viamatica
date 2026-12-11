@@ -59,7 +59,8 @@ test.describe('inicio de sesión', () => {
   test('cerrar sesión vuelve al login y protege las rutas', async ({ page }) => {
     await ingresarHastaInicio(page, 'JAlcivar09')
 
-    await page.getByRole('button', { name: 'Cerrar sesión' }).click()
+    await page.getByRole('button', { name: 'Menú de usuario' }).click()
+    await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
     await expect(page).toHaveURL(/\/login$/)
 
     await page.goto('/mis-datos')

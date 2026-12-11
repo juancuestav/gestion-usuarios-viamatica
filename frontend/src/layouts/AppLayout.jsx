@@ -1,12 +1,19 @@
 import { Suspense } from 'react'
-import { LoaderCircle, LogOut } from 'lucide-react'
+import { LoaderCircle, LogOut, ChevronDown } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '@/auth/contexto'
 import { Button } from '@/components/ui/button'
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
@@ -44,6 +51,9 @@ export function AppLayout() {
           <span className="text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase md:hidden">
             Gestión de Usuarios
           </span>
+          <div className="ml-auto">
+            <MenuUsuario />
+          </div>
         </header>
 
         <main id="contenido" className="flex-1 px-4 py-6 md:px-8 md:py-8">
@@ -68,10 +78,9 @@ function CargandoSeccion() {
 }
 
 function MenuLateral() {
-  const { usuario, menu, salir } = useAuth()
+  const { menu } = useAuth()
   const { pathname } = useLocation()
   const { isMobile, setOpenMobile } = useSidebar()
-  const nombre = [usuario?.persona?.nombres, usuario?.persona?.apellidos].filter(Boolean).join(' ')
 
   return (
     <Sidebar>
@@ -106,17 +115,35 @@ function MenuLateral() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+    </Sidebar>
+  )
+}
 
-      <SidebarFooter className="border-t p-3">
-        <div className="space-y-0.5 px-1">
-          <p className="truncate text-sm font-medium">{nombre || usuario?.user_name}</p>
-          <p className="truncate font-mono text-xs text-muted-foreground">{usuario?.mail}</p>
-        </div>
-        <Button variant="ghost" size="sm" className="justify-start" onClick={salir}>
+function MenuUsuario() {
+  const { usuario, salir } = useAuth()
+  const nombre = [usuario?.persona?.nombres, usuario?.persona?.apellidos].filter(Boolean).join(' ')
+  const nombreVisible = nombre || usuario?.user_name
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm" aria-label={`${nombreVisible}, menú de usuario`}>
+          <span className="hidden max-w-48 truncate sm:inline">{nombreVisible}</span>
+          <ChevronDown aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent align="end" className="w-60">
+        <DropdownMenuLabel className="space-y-0.5">
+          <p className="truncate text-sm font-medium text-foreground">{nombreVisible}</p>
+          <p className="truncate font-mono text-xs">{usuario?.mail}</p>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={salir}>
           <LogOut aria-hidden="true" />
           Cerrar sesión
-        </Button>
-      </SidebarFooter>
-    </Sidebar>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

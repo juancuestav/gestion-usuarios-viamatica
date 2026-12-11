@@ -24,7 +24,8 @@ test('el usuario común edita sus datos y cambia su contraseña con la actual', 
   await page.getByRole('button', { name: 'Guardar cambios' }).click()
   await expect(page.getByText('Sus datos y su contraseña fueron actualizados.')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Cerrar sesión' }).click()
+  await page.getByRole('button', { name: 'Menú de usuario' }).click()
+  await page.getByRole('menuitem', { name: 'Cerrar sesión' }).click()
   await ingresar(page, 'DMoreira10', 'Nueva#Clave2026')
   await expect(page).toHaveURL(/\/inicio$/)
 })

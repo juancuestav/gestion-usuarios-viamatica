@@ -41,11 +41,13 @@ describe('layout con el menú del rol', () => {
     expect(menu.getByRole('link', { name: 'Mis datos' })).toBeInTheDocument()
   })
 
-  it('permite cerrar la sesión', async () => {
+  it('permite cerrar la sesión desde el menú de usuario', async () => {
     const salir = vi.fn()
+    const interaccion = userEvent.setup()
     renderizarLayout(sesionFalsa({ menu: MENU_ADMIN, salir }))
 
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Cerrar sesión' }))
+    await interaccion.click(screen.getByRole('button', { name: 'Admin2026, menú de usuario' }))
+    await interaccion.click(await screen.findByRole('menuitem', { name: 'Cerrar sesión' }))
 
     expect(salir).toHaveBeenCalled()
   })
