@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\AccionAuditoria;
+use App\Enums\EstadoUsuario;
 use App\Enums\MotivoCierreSesion;
 use App\Exceptions\Autenticacion\TokenRecuperacionInvalido;
 use App\Mail\EnlaceRecuperacion;
@@ -29,7 +30,8 @@ class RecuperacionPasswordService
     {
         $usuario = $this->buscar($identificador);
 
-        if ($usuario === null) {
+        // Una cuenta inactiva se reactiva solo con un enlace de registro del administrador
+        if ($usuario === null || $usuario->status === EstadoUsuario::Inactivo) {
             return;
         }
 
@@ -100,6 +102,10 @@ class RecuperacionPasswordService
             }
 
             $usuario->password = $password;
+            // Definir la contraseña con el enlace de registro completa el alta
+            if ($usuario->status === EstadoUsuario::Pendiente) {
+                $usuario->status = EstadoUsuario::Activo;
+            }
             $usuario->save();
 
             // Quien tuviera la sesión abierta con la contraseña anterior pierde el acceso

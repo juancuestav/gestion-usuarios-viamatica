@@ -3,6 +3,7 @@
 namespace Tests\Feature\Usuarios;
 
 use App\Enums\AccionAuditoria;
+use App\Enums\EstadoUsuario;
 use App\Enums\MotivoCierreSesion;
 use App\Models\Auditoria;
 use App\Models\Persona;
@@ -70,11 +71,74 @@ class GestionUsuariosTest extends TestCase
         $enlace = $this->comoUsuario($this->admin)->postJson(self::USUARIOS, $this->datosValidos())->json('enlace_registro');
         $datos = ['token' => $this->tokenDelEnlace($enlace), 'password' => 'Usuario#2026', 'password_confirmation' => 'Usuario#2026'];
 
+        $this->assertSame(EstadoUsuario::Pendiente, Usuario::query()->where('user_name', 'JPiguave01')->value('status'));
+
         $this->postJson('/api/v1/auth/restablecer', $datos)->assertOk();
         $this->postJson('/api/v1/auth/restablecer', $datos)->assertUnprocessable()->assertJsonPath('codigo', 'TOKEN_INVALIDO');
 
         $usuario = Usuario::query()->where('user_name', 'JPiguave01')->sole();
         $this->assertTrue(Hash::check('Usuario#2026', $usuario->password));
+        $this->assertSame(EstadoUsuario::Activo, $usuario->status);
+    }
+
+    public function test_una_cuenta_pendiente_no_ingresa_y_sus_intentos_no_la_bloquean(): void
+    {
+        $this->comoUsuario($this->admin)->postJson(self::USUARIOS, $this->datosValidos())->assertJsonPath('data.status', 'PENDIENTE');
+
+        foreach (range(1, 4) as $intento) {
+            $this->postJson('/api/v1/auth/login', ['identificador' => 'JPiguave01', 'password' => 'Usuario#2026'])->assertUnauthorized();
+        }
+
+        $usuario = Usuario::query()->where('user_name', 'JPiguave01')->sole();
+        $this->assertSame(EstadoUsuario::Pendiente, $usuario->status);
+        $this->assertSame(0, $usuario->intentos_fallidos);
+    }
+
+    public function test_si_el_enlace_vence_sin_usarse_la_cuenta_queda_inactiva(): void
+    {
+        $this->comoUsuario($this->admin);
+        $this->postJson(self::USUARIOS, $this->datosValidos())->assertCreated();
+        $activo = $this->crearComun('Ana', 'Zambrano Mora', '0918273645');
+
+        // La sesión del administrador vence antes que el enlace: vuelve a ingresar
+        $this->travel(config('seguridad.registro.horas_vigencia') + 1)->hours();
+        $this->comoUsuario($this->admin)->postJson(self::USUARIOS, $this->datosValidos(['nombres' => 'Luis', 'apellidos' => 'Cedeño Vera', 'identificacion' => '1712345679']))->assertCreated();
+
+        $this->artisan('usuarios:inactivar-pendientes')->assertSuccessful();
+
+        $this->assertSame(EstadoUsuario::Inactivo, Usuario::query()->where('user_name', 'JPiguave01')->value('status'));
+        $this->assertSame(EstadoUsuario::Pendiente, Usuario::query()->where('user_name', 'LCedeno01')->value('status'));
+        $this->assertSame(EstadoUsuario::Activo, $activo->refresh()->status);
+    }
+
+    public function test_el_administrador_reactiva_una_cuenta_inactiva_con_un_enlace_nuevo(): void
+    {
+        $this->comoUsuario($this->admin);
+        $id = $this->postJson(self::USUARIOS, $this->datosValidos())->json('data.id');
+
+        $this->postJson(self::USUARIOS."/{$id}/enlace-registro")->assertConflict()->assertJsonPath('mensaje', 'La cuenta no está inactiva.');
+
+        Usuario::query()->whereKey($id)->update(['status' => 'INACTIVO']);
+        $this->getJson(self::USUARIOS."/{$id}")->assertJsonPath('data.permisos.generar_enlace', true);
+
+        $enlace = $this->postJson(self::USUARIOS."/{$id}/enlace-registro")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'PENDIENTE')
+            ->json('enlace_registro');
+
+        $this->postJson('/api/v1/auth/restablecer', [
+            'token' => $this->tokenDelEnlace($enlace),
+            'password' => 'Usuario#2026',
+            'password_confirmation' => 'Usuario#2026',
+        ])->assertOk();
+        $this->assertSame(EstadoUsuario::Activo, Usuario::query()->findOrFail($id)->status);
+    }
+
+    public function test_no_se_genera_un_enlace_para_un_administrador(): void
+    {
+        $otroAdmin = Usuario::factory()->administrador()->create(['status' => 'INACTIVO']);
+
+        $this->comoUsuario($this->admin)->postJson(self::USUARIOS."/{$otroAdmin->id_usuario}/enlace-registro")->assertForbidden();
     }
 
     public function test_un_homonimo_recibe_el_usuario_y_el_correo_con_el_siguiente_numero(): void
@@ -274,6 +338,7 @@ class GestionUsuariosTest extends TestCase
                 'eliminar' => false,
                 'desbloquear' => false,
                 'revocar_sesion' => false,
+                'generar_enlace' => false,
             ]);
 
         $this->patchJson(self::USUARIOS."/{$otroAdmin->id_usuario}", ['nombres' => 'Otro'])->assertForbidden();

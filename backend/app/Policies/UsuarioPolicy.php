@@ -53,6 +53,11 @@ class UsuarioPolicy
         return $this->administraA($actor, $usuario);
     }
 
+    public function generarEnlace(Usuario $actor, Usuario $usuario): bool
+    {
+        return $this->administraA($actor, $usuario);
+    }
+
     /**
      * Acciones administrativas: solo un administrador, solo sobre usuarios comunes
      * y nunca sobre sí mismo.

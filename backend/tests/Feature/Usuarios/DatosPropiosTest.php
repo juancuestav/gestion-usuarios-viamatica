@@ -44,6 +44,7 @@ class DatosPropiosTest extends TestCase
                 'eliminar' => false,
                 'desbloquear' => false,
                 'revocar_sesion' => false,
+                'generar_enlace' => false,
             ]);
     }
 

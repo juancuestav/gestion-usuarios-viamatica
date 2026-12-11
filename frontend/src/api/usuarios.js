@@ -13,3 +13,5 @@ export const eliminarUsuario = (id) => api(`/usuarios/${id}`, { metodo: 'DELETE'
 export const desbloquearUsuario = (id) => api(`/usuarios/${id}/desbloquear`, { metodo: 'POST' })
 
 export const revocarSesionDe = (id) => api(`/usuarios/${id}/revocar-sesion`, { metodo: 'POST' })
+
+export const generarEnlaceRegistro = (id) => api(`/usuarios/${id}/enlace-registro`, { metodo: 'POST' })

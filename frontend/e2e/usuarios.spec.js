@@ -67,6 +67,7 @@ test.describe('mantenimiento de usuarios', () => {
 
     await buscar(page, 'JPiguave03')
     await expect(page.getByRole('cell', { name: 'jpiguavel2@mail.com' })).toBeVisible()
+    await expect(page.getByRole('row', { name: /JPiguave03/ }).getByText('Pendiente')).toBeVisible()
 
     // El nuevo usuario abre el enlace, define su contraseña e ingresa
     const contexto = await browser.newContext({ storageState: { cookies: [], origins: [] } })

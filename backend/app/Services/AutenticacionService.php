@@ -57,6 +57,14 @@ class AutenticacionService
             $usuario = Usuario::query()->whereKey($usuario->id_usuario)->lockForUpdate()->firstOrFail();
             $passwordCorrecta = Hash::check($password, $usuario->password);
 
+            // Una cuenta que no completó su registro no ingresa, y sus intentos no cuentan
+            // para el bloqueo: no tiene una contraseña que alguien conozca.
+            if (in_array($usuario->status, [EstadoUsuario::Pendiente, EstadoUsuario::Inactivo], true)) {
+                $this->registrarIntento($usuario, ResultadoIntento::CredencialesInvalidas, $request, $ahora);
+
+                return new CredencialesInvalidas;
+            }
+
             if ($usuario->status === EstadoUsuario::Bloqueado) {
                 $this->registrarIntento($usuario, ResultadoIntento::CuentaBloqueada, $request, $ahora);
 

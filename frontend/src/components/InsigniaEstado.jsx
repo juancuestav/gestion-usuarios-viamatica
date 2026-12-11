@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils'
 const ESTADOS = {
   ACTIVO: { texto: 'Activo', punto: 'bg-exito' },
   BLOQUEADO: { texto: 'Bloqueado', punto: 'bg-destructive' },
+  PENDIENTE: { texto: 'Pendiente', punto: 'bg-alerta' },
+  INACTIVO: { texto: 'Inactivo', punto: 'bg-muted-foreground' },
 }
 
 export function InsigniaEstado({ estado }) {

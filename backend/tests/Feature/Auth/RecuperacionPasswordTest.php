@@ -187,6 +187,17 @@ class RecuperacionPasswordTest extends TestCase
         $this->iniciarSesion($usuario, self::NUEVA)->assertStatus(423);
     }
 
+    public function test_una_cuenta_inactiva_no_recibe_el_enlace_de_recuperacion(): void
+    {
+        $usuario = Usuario::factory()->comun()->create(['status' => 'INACTIVO']);
+
+        $this->postJson('/api/v1/auth/recuperar', ['identificador' => $usuario->user_name])
+            ->assertStatus(202)
+            ->assertJsonPath('mensaje', self::MENSAJE_GENERICO);
+
+        Mail::assertNothingSent();
+    }
+
     private function tokenEnviadoA(string $correo): string
     {
         $enviado = Mail::sent(EnlaceRecuperacion::class, fn (EnlaceRecuperacion $mail) => $mail->hasTo($correo))->last();

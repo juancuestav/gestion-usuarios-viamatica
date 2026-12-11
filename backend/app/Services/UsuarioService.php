@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\AccionAuditoria;
+use App\Enums\EstadoUsuario;
 use App\Enums\MotivoCierreSesion;
 use App\Enums\NombreRol;
 use App\Exceptions\OperacionNoAplicable;
@@ -83,7 +84,7 @@ class UsuarioService
     /**
      * El nombre de usuario y el correo se generan a partir de los nombres y apellidos.
      * La contraseña la define el usuario con el enlace de registro; mientras tanto la
-     * cuenta queda con una contraseña aleatoria que nadie conoce. Solo los datos de
+     * cuenta queda PENDIENTE y con una contraseña aleatoria que nadie conoce. Solo los datos de
      * demostración fijan user_name y password, para mantener las credenciales
      * documentadas; la API y la carga masiva nunca los envían.
      *
@@ -100,6 +101,7 @@ class UsuarioService
                 'id_persona' => $persona->id_persona,
                 'user_name' => $datos['user_name'] ?? $this->nombresDeUsuario->generar($datos['nombres'], $datos['apellidos']),
                 'password' => $datos['password'] ?? Str::random(64),
+                'status' => isset($datos['password']) ? EstadoUsuario::Activo : EstadoUsuario::Pendiente,
                 'mail' => $this->correos->generar($datos['nombres'], $datos['apellidos']),
             ]);
 

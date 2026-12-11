@@ -66,6 +66,28 @@ describe('mantenimiento de usuarios', () => {
     expect(screen.queryByRole('menuitem', { name: 'Cerrar sesión activa' })).not.toBeInTheDocument()
   })
 
+  it('a una cuenta inactiva le genera un enlace de registro nuevo y lo muestra', async () => {
+    const inactivo = usuario(3, { status: 'INACTIVO', permisos: { ...PERMISOS_COMUN, generar_enlace: true } })
+    const lista = simularApi([inactivo])
+    lista.mockImplementation((url, opciones) =>
+      opciones?.method === 'POST'
+        ? respuestaJson(200, { data: { ...inactivo, status: 'PENDIENTE' }, enlace_registro: 'http://localhost/completar-registro?token=abc' })
+        : respuestaJson(200, { data: [inactivo], meta: { current_page: 1, last_page: 1, per_page: 10, from: 1, to: 1, total: 1 } }),
+    )
+    const interaccion = userEvent.setup()
+
+    renderizar(<Usuarios />, { sesion: sesionFalsa({ usuario: { id: 99, es_administrador: true } }) })
+    expect(await screen.findByText('Inactivo')).toBeInTheDocument()
+    await interaccion.click(screen.getByRole('button', { name: 'Acciones para Usuario3A' }))
+    await interaccion.click(await screen.findByRole('menuitem', { name: 'Generar enlace de registro' }))
+    await interaccion.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Generar enlace' }))
+
+    const dialogo = await screen.findByRole('dialog', { name: 'Enlace de registro' })
+    expect(within(dialogo).getByLabelText('Enlace de registro')).toHaveValue('http://localhost/completar-registro?token=abc')
+    const envio = lista.mock.calls.find(([, opciones]) => opciones?.method === 'POST')
+    expect(String(envio[0])).toContain('/usuarios/3/enlace-registro')
+  })
+
   it('envía filtros, orden y paginación al servidor', async () => {
     const fetch = simularApi([usuario(1)])
 

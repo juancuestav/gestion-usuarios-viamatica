@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Copy, LockOpen, LogOut, MoreHorizontal, Pencil, Plus, Search, Trash2, UserX } from 'lucide-react'
+import { Copy, Link, LockOpen, LogOut, MoreHorizontal, Pencil, Plus, Search, Trash2, UserX } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { desbloquearUsuario, eliminarUsuario, listarUsuarios, revocarSesionDe } from '@/api/usuarios'
+import { desbloquearUsuario, eliminarUsuario, generarEnlaceRegistro, listarUsuarios, revocarSesionDe } from '@/api/usuarios'
 import { useAuth } from '@/auth/contexto'
 import { DialogoConfirmacion } from '@/components/DialogoConfirmacion'
 import { EncabezadoPagina } from '@/components/EncabezadoPagina'
@@ -58,6 +58,14 @@ const CONFIRMACIONES = {
     texto: 'Cerrar sesión',
     exito: 'Sesión cerrada.',
     accion: (u) => revocarSesionDe(u.id),
+  },
+  enlace: {
+    titulo: 'Generar enlace de registro',
+    descripcion: (u) =>
+      `La cuenta ${u.user_name} volverá a quedar pendiente y se generará un enlace nuevo para que defina su contraseña.`,
+    texto: 'Generar enlace',
+    exito: 'Enlace de registro generado.',
+    accion: (u) => generarEnlaceRegistro(u.id),
   },
 }
 
@@ -138,9 +146,12 @@ export function Usuarios() {
 
   const accion = useMutation({
     mutationFn: ({ tipo, usuario }) => CONFIRMACIONES[tipo].accion(usuario),
-    onSuccess: (_, { tipo }) => {
+    onSuccess: (respuesta, { tipo, usuario }) => {
       toast.success(CONFIRMACIONES[tipo].exito)
       setConfirmacion(null)
+      if (tipo === 'enlace') {
+        setRegistro({ usuario: usuario.user_name, enlace: respuesta.enlace_registro })
+      }
       consultas.invalidateQueries({ queryKey: ['usuarios'] })
     },
     onError: (error) => {
@@ -262,6 +273,8 @@ export function Usuarios() {
             <SelectItem value={TODOS}>Todos los estados</SelectItem>
             <SelectItem value="ACTIVO">Activos</SelectItem>
             <SelectItem value="BLOQUEADO">Bloqueados</SelectItem>
+            <SelectItem value="PENDIENTE">Pendientes</SelectItem>
+            <SelectItem value="INACTIVO">Inactivos</SelectItem>
           </SelectContent>
         </Select>
 
@@ -401,6 +414,7 @@ function AccionesFila({ usuario, esActual, onEditar, onConfirmar }) {
     editar: permisos.editar,
     desbloquear: permisos.desbloquear && usuario.status === 'BLOQUEADO',
     revocar: permisos.revocar_sesion && usuario.sesion_activa,
+    enlace: permisos.generar_enlace && usuario.status === 'INACTIVO',
     eliminar: permisos.eliminar,
   }
 
@@ -441,6 +455,12 @@ function AccionesFila({ usuario, esActual, onEditar, onConfirmar }) {
           <DropdownMenuItem onSelect={() => onConfirmar('desbloquear')}>
             <LockOpen aria-hidden="true" />
             Desbloquear
+          </DropdownMenuItem>
+        )}
+        {disponibles.enlace && (
+          <DropdownMenuItem onSelect={() => onConfirmar('enlace')}>
+            <Link aria-hidden="true" />
+            Generar enlace de registro
           </DropdownMenuItem>
         )}
         {disponibles.revocar && (

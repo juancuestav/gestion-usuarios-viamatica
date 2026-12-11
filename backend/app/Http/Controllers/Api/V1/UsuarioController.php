@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\EstadoUsuario;
 use App\Exceptions\OperacionNoAplicable;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Usuarios\ActualizarUsuarioRequest;
@@ -16,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class UsuarioController extends Controller
@@ -73,6 +75,26 @@ class UsuarioController extends Controller
         }
 
         return $this->show($usuario->refresh());
+    }
+
+    /**
+     * Reactiva una cuenta INACTIVA: vuelve a PENDIENTE con un enlace de registro nuevo.
+     */
+    public function generarEnlace(Usuario $usuario, RecuperacionPasswordService $recuperacion): JsonResponse
+    {
+        Gate::authorize('generarEnlace', $usuario);
+
+        if ($usuario->status !== EstadoUsuario::Inactivo) {
+            throw new OperacionNoAplicable('La cuenta no está inactiva.');
+        }
+
+        $enlace = DB::transaction(function () use ($usuario, $recuperacion) {
+            $usuario->forceFill(['status' => EstadoUsuario::Pendiente])->save();
+
+            return $recuperacion->enlaceDeRegistro($usuario);
+        });
+
+        return $this->show($usuario->refresh())->additional(['enlace_registro' => $enlace])->response();
     }
 
     public function revocarSesion(Request $request, Usuario $usuario): UsuarioResource

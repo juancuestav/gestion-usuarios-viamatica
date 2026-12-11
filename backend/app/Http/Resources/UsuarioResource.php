@@ -37,6 +37,7 @@ class UsuarioResource extends JsonResource
                 'eliminar' => $actor->can('delete', $this->resource),
                 'desbloquear' => $actor->can('desbloquear', $this->resource),
                 'revocar_sesion' => $actor->can('revocarSesion', $this->resource),
+                'generar_enlace' => $actor->can('generarEnlace', $this->resource),
             ]),
         ];
     }
