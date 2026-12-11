@@ -1,7 +1,8 @@
-import { Suspense } from 'react'
+import { Suspense, useState } from 'react'
 import { LoaderCircle, LogOut, ChevronDown } from 'lucide-react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '@/auth/contexto'
+import { DialogoConfirmacion } from '@/components/DialogoConfirmacion'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -123,27 +124,46 @@ function MenuUsuario() {
   const { usuario, salir } = useAuth()
   const nombre = [usuario?.persona?.nombres, usuario?.persona?.apellidos].filter(Boolean).join(' ')
   const nombreVisible = nombre || usuario?.user_name
+  const [confirmando, setConfirmando] = useState(false)
+  const [saliendo, setSaliendo] = useState(false)
+
+  async function confirmarSalida() {
+    setSaliendo(true)
+    await salir()
+  }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={`${nombreVisible}, menú de usuario`}>
-          <span className="hidden max-w-48 truncate sm:inline">{nombreVisible}</span>
-          <ChevronDown aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="sm" aria-label={`${nombreVisible}, menú de usuario`}>
+            <span className="hidden max-w-48 truncate sm:inline">{nombreVisible}</span>
+            <ChevronDown aria-hidden="true" />
+          </Button>
+        </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel className="space-y-0.5">
-          <p className="truncate text-sm font-medium text-foreground">{nombreVisible}</p>
-          <p className="truncate font-mono text-xs">{usuario?.mail}</p>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={salir}>
-          <LogOut aria-hidden="true" />
-          Cerrar sesión
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        <DropdownMenuContent align="end" className="w-60">
+          <DropdownMenuLabel className="space-y-0.5">
+            <p className="truncate text-sm font-medium text-foreground">{nombreVisible}</p>
+            <p className="truncate font-mono text-xs">{usuario?.mail}</p>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => setConfirmando(true)}>
+            <LogOut aria-hidden="true" />
+            Cerrar sesión
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <DialogoConfirmacion
+        abierto={confirmando}
+        titulo="Cerrar sesión"
+        descripcion="¿Está seguro de que desea cerrar la sesión?"
+        textoConfirmar="Cerrar sesión"
+        procesando={saliendo}
+        onConfirmar={confirmarSalida}
+        onCancelar={() => setConfirmando(false)}
+      />
+    </>
   )
 }
