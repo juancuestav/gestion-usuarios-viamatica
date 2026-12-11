@@ -28,19 +28,20 @@ class CargaMasivaService
     public const ERROR = 'ERROR';
 
     /**
-     * Columna del archivo → campo del alta. El usuario y el correo se generan; si el
-     * archivo trae una columna "usuario", se ignora.
+     * Columna del archivo → campo del alta. El usuario y el correo se generan, y la
+     * contraseña la define cada usuario con su enlace de registro; si el archivo trae
+     * las columnas "usuario" o "contrasena", se ignoran.
      */
     private const CAMPOS = [
         'identificacion' => 'identificacion',
         'nombres' => 'nombres',
         'apellidos' => 'apellidos',
         'fecha_nacimiento' => 'fecha_nacimiento',
-        'contrasena' => 'password',
     ];
 
     public function __construct(
         private readonly UsuarioService $usuarios,
+        private readonly RecuperacionPasswordService $recuperacion,
         private readonly AuditoriaService $auditoria,
     ) {}
 
@@ -132,7 +133,14 @@ class CargaMasivaService
                 : [...$resultado, 'estado' => self::ERROR, 'mensaje' => 'No se pudo crear el usuario. Vuelva a procesar el archivo.'];
         }
 
-        return [...$resultado, 'usuario' => $usuario->user_name, 'estado' => self::CREADA, 'mensaje' => 'Usuario creado.', 'correo' => $usuario->mail];
+        return [
+            ...$resultado,
+            'usuario' => $usuario->user_name,
+            'estado' => self::CREADA,
+            'mensaje' => 'Usuario creado.',
+            'correo' => $usuario->mail,
+            'enlace_registro' => $this->recuperacion->enlaceDeRegistro($usuario),
+        ];
     }
 
     private function yaRegistrada(string $identificacion): bool

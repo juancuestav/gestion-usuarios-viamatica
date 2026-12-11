@@ -12,14 +12,15 @@ import { aplicarErroresDelServidor } from '@/lib/errores'
 import { esquemaUsuario } from '@/lib/validaciones'
 
 const CAMPOS_POR_MODO = {
-  crear: ['nombres', 'apellidos', 'identificacion', 'fecha_nacimiento', 'password', 'password_confirmation'],
+  crear: ['nombres', 'apellidos', 'identificacion', 'fecha_nacimiento'],
   editar: ['nombres', 'apellidos', 'identificacion', 'fecha_nacimiento', 'user_name', 'password', 'password_confirmation'],
   propio: ['nombres', 'apellidos', 'fecha_nacimiento', 'password_actual', 'password', 'password_confirmation'],
 }
 
 /**
  * Formulario del usuario en tres modos:
- * - crear: alta de un usuario común (administrador). El usuario y el correo los genera la API.
+ * - crear: alta de un usuario común (administrador). El usuario y el correo los genera la API, y la
+ *   contraseña la define el usuario con el enlace de registro que devuelve.
  * - editar: un administrador sobre un usuario común.
  * - propio: el usuario sobre su propia cuenta (datos personales y contraseña).
  *
@@ -57,8 +58,8 @@ export function FormularioUsuario({ id, modo, usuario, onGuardado, onEnviando })
     }
 
     try {
-      const { data } = modo === 'crear' ? await crearUsuario(carga) : await actualizarUsuario(usuario.id, carga)
-      onGuardado(data, carga)
+      const respuesta = modo === 'crear' ? await crearUsuario(carga) : await actualizarUsuario(usuario.id, carga)
+      onGuardado(respuesta.data, carga, respuesta.enlace_registro)
     } catch (e) {
       if (!aplicarErroresDelServidor(e, setError, campos)) {
         setErrorGeneral(e.message)
@@ -99,24 +100,26 @@ export function FormularioUsuario({ id, modo, usuario, onGuardado, onEnviando })
         )}
       </FieldGroup>
 
-      <FieldSet>
-        <FieldLegend variant="label">{modo === 'crear' ? 'Contraseña' : 'Cambiar contraseña (opcional)'}</FieldLegend>
-        <FieldGroup className="grid gap-5 sm:grid-cols-2">
-          {modo === 'propio' && (
-            <div className="sm:col-span-2 sm:max-w-[calc(50%-0.625rem)]">
-              {campo('password_actual', 'Contraseña actual', (props) => (
-                <CampoPassword {...props} autoComplete="current-password" />
-              ))}
-            </div>
-          )}
-          {campo('password', modo === 'crear' ? 'Contraseña' : 'Nueva contraseña', (props) => (
-            <CampoPassword {...props} autoComplete="new-password" />
-          ), { descripcion: <ReglasPassword valor={password} /> })}
-          {campo('password_confirmation', 'Confirmar contraseña', (props) => (
-            <CampoPassword {...props} autoComplete="new-password" />
-          ))}
-        </FieldGroup>
-      </FieldSet>
+      {modo !== 'crear' && (
+        <FieldSet>
+          <FieldLegend variant="label">Cambiar contraseña (opcional)</FieldLegend>
+          <FieldGroup className="grid gap-5 sm:grid-cols-2">
+            {modo === 'propio' && (
+              <div className="sm:col-span-2 sm:max-w-[calc(50%-0.625rem)]">
+                {campo('password_actual', 'Contraseña actual', (props) => (
+                  <CampoPassword {...props} autoComplete="current-password" />
+                ))}
+              </div>
+            )}
+            {campo('password', 'Nueva contraseña', (props) => (
+              <CampoPassword {...props} autoComplete="new-password" />
+            ), { descripcion: <ReglasPassword valor={password} /> })}
+            {campo('password_confirmation', 'Confirmar contraseña', (props) => (
+              <CampoPassword {...props} autoComplete="new-password" />
+            ))}
+          </FieldGroup>
+        </FieldSet>
+      )}
     </form>
   )
 }

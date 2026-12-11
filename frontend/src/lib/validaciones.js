@@ -84,14 +84,7 @@ export function esquemaUsuario(modo) {
   }
 
   if (modo === 'crear') {
-    return z
-      .object({
-        ...personales,
-        identificacion: reglaIdentificacion,
-        password: reglaPassword,
-        password_confirmation: z.string(),
-      })
-      .refine(...confirmacionCoincide)
+    return z.object({ ...personales, identificacion: reglaIdentificacion })
   }
 
   if (modo === 'editar') {

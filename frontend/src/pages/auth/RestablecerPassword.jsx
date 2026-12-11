@@ -13,7 +13,12 @@ import { FieldGroup } from '@/components/ui/field'
 import { aplicarErroresDelServidor } from '@/lib/errores'
 import { esquemaRestablecer } from '@/lib/validaciones'
 
-export function RestablecerPassword() {
+/**
+ * Con `registro`, la misma pantalla completa el alta: el usuario define su primera
+ * contraseña con el enlace que le compartió el administrador.
+ */
+export function RestablecerPassword({ registro = false }) {
+  const titulo = registro ? 'Completar registro' : 'Restablecer contraseña'
   const [parametros] = useSearchParams()
   const token = parametros.get('token')
   const navegar = useNavigate()
@@ -30,7 +35,8 @@ export function RestablecerPassword() {
 
     try {
       const respuesta = await restablecerPassword({ ...datos, token })
-      navegar('/login', { replace: true, state: { mensaje: respuesta.mensaje } })
+      const mensaje = registro ? 'Su registro está completo. Ya puede ingresar con su contraseña.' : respuesta.mensaje
+      navegar('/login', { replace: true, state: { mensaje } })
     } catch (e) {
       if (!aplicarErroresDelServidor(e, marcarCampo, ['password', 'password_confirmation'])) {
         setError(e)
@@ -41,10 +47,10 @@ export function RestablecerPassword() {
   if (!token || error?.codigo === 'TOKEN_INVALIDO') {
     return (
       <div className="space-y-6">
-        <h1 className="text-xl font-semibold">Restablecer contraseña</h1>
+        <h1 className="text-xl font-semibold">{titulo}</h1>
         <Alert variant="destructive">
           <AlertDescription>
-            {error?.message ?? 'El enlace de recuperación no es válido. Solicite uno nuevo.'}
+            {error?.message ?? `El enlace de ${registro ? 'registro' : 'recuperación'} no es válido. Solicite uno nuevo.`}
           </AlertDescription>
         </Alert>
         <Button asChild className="w-full">
@@ -57,8 +63,10 @@ export function RestablecerPassword() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-xl font-semibold">Restablecer contraseña</h1>
-        <p className="text-sm text-muted-foreground">Defina la nueva contraseña de su cuenta.</p>
+        <h1 className="text-xl font-semibold">{titulo}</h1>
+        <p className="text-sm text-muted-foreground">
+          {registro ? 'Defina la contraseña de su cuenta.' : 'Defina la nueva contraseña de su cuenta.'}
+        </p>
       </div>
 
       {error && (
@@ -71,7 +79,7 @@ export function RestablecerPassword() {
         <FieldGroup>
           <CampoFormulario
             id="password"
-            etiqueta="Nueva contraseña"
+            etiqueta={registro ? 'Contraseña' : 'Nueva contraseña'}
             error={errores.password?.message}
             descripcion={<ReglasPassword valor={password} />}
           >

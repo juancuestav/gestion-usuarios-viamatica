@@ -16,6 +16,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/recuperar" element={<RecuperarPassword />} />
         <Route path="/restablecer" element={<RestablecerPassword />} />
+        <Route path="/completar-registro" element={<RestablecerPassword registro />} />
       </Route>
 
       <Route element={<RequireAuth />}>

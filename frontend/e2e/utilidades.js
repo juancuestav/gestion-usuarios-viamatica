@@ -58,6 +58,6 @@ export async function ultimoCorreoPara(peticion, direccion, despuesDe) {
 }
 
 export function csv(filas) {
-  const encabezado = 'identificacion;nombres;apellidos;fecha_nacimiento;contrasena'
+  const encabezado = 'identificacion;nombres;apellidos;fecha_nacimiento'
   return Buffer.from([encabezado, ...filas.map((fila) => fila.join(';'))].join('\n') + '\n', 'utf-8')
 }

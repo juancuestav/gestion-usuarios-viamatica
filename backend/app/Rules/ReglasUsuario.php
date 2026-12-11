@@ -43,7 +43,8 @@ class ReglasUsuario
 
     /**
      * Alta completa (persona y cuenta). El usuario y el correo no se reciben: se
-     * generan al crear la cuenta.
+     * generan al crear la cuenta. La contraseña la define el usuario con el enlace
+     * de registro.
      */
     public static function creacion(): array
     {
@@ -52,7 +53,6 @@ class ReglasUsuario
             'apellidos' => ['required', ...self::apellidos()],
             'identificacion' => ['required', ...self::identificacion()],
             'fecha_nacimiento' => ['required', ...self::fechaNacimiento()],
-            'password' => ['required', ...self::password()],
         ];
     }
 }

@@ -51,6 +51,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Registro
+    |--------------------------------------------------------------------------
+    |
+    | Al crear un usuario se emite un enlace a /completar-registro para que defina
+    | su contraseña. Usa el mismo token de un solo uso que la recuperación, con una
+    | vigencia más larga porque el administrador lo comparte por su cuenta.
+    |
+    */
+
+    'registro' => [
+        'horas_vigencia' => (int) env('REGISTRO_HORAS_VIGENCIA', 24),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Correo generado
     |--------------------------------------------------------------------------
     */

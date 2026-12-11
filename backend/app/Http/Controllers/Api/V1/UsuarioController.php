@@ -10,6 +10,7 @@ use App\Http\Requests\Usuarios\ListarUsuariosRequest;
 use App\Http\Resources\UsuarioResource;
 use App\Models\Usuario;
 use App\Services\BloqueoCuentaService;
+use App\Services\RecuperacionPasswordService;
 use App\Services\UsuarioService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,11 +27,18 @@ class UsuarioController extends Controller
         return UsuarioResource::collection($this->usuarios->listar($request->validated()));
     }
 
-    public function store(CrearUsuarioRequest $request): JsonResponse
+    /**
+     * Responde con el enlace de registro, que el administrador comparte con el
+     * usuario para que defina su contraseña.
+     */
+    public function store(CrearUsuarioRequest $request, RecuperacionPasswordService $recuperacion): JsonResponse
     {
         $usuario = $this->usuarios->crear($request->validated());
 
-        return (new UsuarioResource($usuario))->response()->setStatusCode(201);
+        return (new UsuarioResource($usuario))
+            ->additional(['enlace_registro' => $recuperacion->enlaceDeRegistro($usuario)])
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function show(Usuario $usuario): UsuarioResource

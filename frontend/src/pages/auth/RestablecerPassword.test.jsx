@@ -14,6 +14,14 @@ describe('restablecer contraseña', () => {
     expect(screen.getByRole('link', { name: 'Solicitar un nuevo enlace' })).toHaveAttribute('href', '/recuperar')
   })
 
+  it('en el registro pide la contraseña con el título de completar registro', () => {
+    renderizar(<RestablecerPassword registro />, { sesion: sinSesion, ruta: '/completar-registro?token=abc' })
+
+    expect(screen.getByRole('heading', { name: 'Completar registro' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Contraseña')).toBeInTheDocument()
+    expect(screen.getByLabelText('Confirmar contraseña')).toBeInTheDocument()
+  })
+
   it('exige las reglas de la contraseña y que la confirmación coincida', async () => {
     const usuario = userEvent.setup()
     renderizar(<RestablecerPassword />, { sesion: sinSesion, ruta: '/restablecer?token=abc' })

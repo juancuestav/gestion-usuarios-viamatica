@@ -37,7 +37,10 @@ test.describe('mantenimiento de usuarios', () => {
     await expect(tabla.getByText('Bloqueado', { exact: true })).toHaveCount((await filas(page).count()) - 1)
   })
 
-  test('crea un usuario y le genera el usuario y el correo con el siguiente número', async ({ page }) => {
+  test('crea un usuario con el usuario y el correo generados, y el enlace de registro completa su alta', async ({
+    page,
+    browser,
+  }) => {
     await page.getByRole('button', { name: 'Nuevo usuario' }).click()
     const dialogo = page.getByRole('dialog', { name: 'Nuevo usuario' })
 
@@ -51,15 +54,31 @@ test.describe('mantenimiento de usuarios', () => {
     await dialogo.getByLabel('Identificación').fill('1306728495')
     await dialogo.getByLabel('Fecha de nacimiento').fill('1991-06-15')
     await expect(dialogo.getByLabel('Usuario', { exact: true })).toHaveCount(0)
-    await dialogo.getByLabel('Contraseña', { exact: true }).fill('Usuario#2026')
-    await dialogo.getByLabel('Confirmar contraseña').fill('Usuario#2026')
+    await expect(dialogo.getByLabel('Contraseña', { exact: true })).toHaveCount(0)
     await capturar(page, 'escritorio-09-nuevo-usuario')
     await dialogo.getByRole('button', { name: 'Crear usuario' }).click()
 
     // JPiguave01 y 02, y jpiguavel y jpiguavel1, ya existen en los datos de demostración
     await expect(page.getByText('Usuario creado: JPiguave03. Correo asignado: jpiguavel2@mail.com')).toBeVisible()
+    const registro = page.getByRole('dialog', { name: 'Enlace de registro' })
+    const enlace = await registro.getByLabel('Enlace de registro').inputValue()
+    expect(enlace).toContain('/completar-registro?token=')
+    await registro.getByRole('button', { name: 'Cerrar' }).click()
+
     await buscar(page, 'JPiguave03')
     await expect(page.getByRole('cell', { name: 'jpiguavel2@mail.com' })).toBeVisible()
+
+    // El nuevo usuario abre el enlace, define su contraseña e ingresa
+    const contexto = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+    const nuevo = await contexto.newPage()
+    await nuevo.goto(enlace)
+    await expect(nuevo.getByRole('heading', { name: 'Completar registro' })).toBeVisible()
+    await nuevo.getByLabel('Contraseña', { exact: true }).fill('Registro#2026')
+    await nuevo.getByLabel('Confirmar contraseña').fill('Registro#2026')
+    await nuevo.getByRole('button', { name: 'Guardar contraseña' }).click()
+    await expect(nuevo.getByText('Su registro está completo. Ya puede ingresar con su contraseña.')).toBeVisible()
+    await ingresarHastaInicio(nuevo, 'JPiguave03', 'Registro#2026')
+    await contexto.close()
   })
 
   test('no permite registrar una identificación existente', async ({ page }) => {
@@ -69,8 +88,6 @@ test.describe('mantenimiento de usuarios', () => {
     await dialogo.getByLabel('Apellidos').fill('Piguave Loor')
     await dialogo.getByLabel('Identificación').fill('1203574901')
     await dialogo.getByLabel('Fecha de nacimiento').fill('1990-05-14')
-    await dialogo.getByLabel('Contraseña', { exact: true }).fill('Usuario#2026')
-    await dialogo.getByLabel('Confirmar contraseña').fill('Usuario#2026')
     await dialogo.getByRole('button', { name: 'Crear usuario' }).click()
 
     await expect(dialogo.getByText('La identificación ya está registrada.')).toBeVisible()

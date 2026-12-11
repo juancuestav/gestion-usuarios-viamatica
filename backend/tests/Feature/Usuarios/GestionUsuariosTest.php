@@ -6,10 +6,12 @@ use App\Enums\AccionAuditoria;
 use App\Enums\MotivoCierreSesion;
 use App\Models\Auditoria;
 use App\Models\Persona;
+use App\Models\TokenRecuperacion;
 use App\Models\Usuario;
 use Database\Seeders\RolSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\IniciaSesion;
 use Tests\TestCase;
@@ -43,12 +45,36 @@ class GestionUsuariosTest extends TestCase
             ->assertJsonPath('data.persona.fecha_nacimiento', '1990-05-14')
             ->assertJsonMissingPath('data.password');
 
-        $guardada = DB::table('usuarios')->where('user_name', 'JPiguave01')->value('password');
-        $this->assertStringStartsWith('$argon2id$', $guardada);
-
         $auditoria = Auditoria::query()->where('accion', AccionAuditoria::UsuarioCreado)->sole();
         $this->assertSame($this->admin->id_usuario, $auditoria->id_usuario);
-        $this->assertStringNotContainsString('Usuario#2026', $auditoria->getRawOriginal('datos'));
+    }
+
+    public function test_responde_con_el_enlace_de_registro_y_guarda_solo_el_hash_del_token(): void
+    {
+        $enlace = $this->comoUsuario($this->admin)->postJson(self::USUARIOS, $this->datosValidos())
+            ->assertCreated()
+            ->json('enlace_registro');
+
+        $this->assertStringStartsWith(rtrim(config('seguridad.recuperacion.url_frontend'), '/').'/completar-registro?token=', $enlace);
+
+        $usuario = Usuario::query()->where('user_name', 'JPiguave01')->sole();
+        $token = TokenRecuperacion::query()->where('id_usuario', $usuario->id_usuario)->sole();
+        $this->assertSame(hash('sha256', $this->tokenDelEnlace($enlace)), $token->token_hash);
+        $this->assertEqualsWithDelta(now()->addHours(config('seguridad.registro.horas_vigencia'))->timestamp, $token->expira_en->timestamp, 5);
+        $this->assertStringStartsWith('$argon2id$', $usuario->password);
+        $this->assertStringNotContainsString($this->tokenDelEnlace($enlace), Auditoria::query()->pluck('datos')->toJson());
+    }
+
+    public function test_con_el_enlace_el_usuario_define_su_contrasena_una_sola_vez(): void
+    {
+        $enlace = $this->comoUsuario($this->admin)->postJson(self::USUARIOS, $this->datosValidos())->json('enlace_registro');
+        $datos = ['token' => $this->tokenDelEnlace($enlace), 'password' => 'Usuario#2026', 'password_confirmation' => 'Usuario#2026'];
+
+        $this->postJson('/api/v1/auth/restablecer', $datos)->assertOk();
+        $this->postJson('/api/v1/auth/restablecer', $datos)->assertUnprocessable()->assertJsonPath('codigo', 'TOKEN_INVALIDO');
+
+        $usuario = Usuario::query()->where('user_name', 'JPiguave01')->sole();
+        $this->assertTrue(Hash::check('Usuario#2026', $usuario->password));
     }
 
     public function test_un_homonimo_recibe_el_usuario_y_el_correo_con_el_siguiente_numero(): void
@@ -86,10 +112,6 @@ class GestionUsuariosTest extends TestCase
     public static function datosInvalidos(): array
     {
         return [
-            'contraseña corta' => ['password', 'Corta#1', 'La contraseña debe tener al menos 8 caracteres.'],
-            'contraseña sin mayúscula' => ['password', 'sinmayuscula#1', 'La contraseña debe tener al menos una letra mayúscula.'],
-            'contraseña sin signo' => ['password', 'SinSigno2026', 'La contraseña debe tener al menos un signo, por ejemplo # $ % & *.'],
-            'contraseña con espacio' => ['password', 'Con Espacio#1', 'La contraseña no debe contener espacios.'],
             'identificación de 9 dígitos' => ['identificacion', '120357490', 'La identificación debe tener exactamente 10 dígitos.'],
             'identificación con letras' => ['identificacion', '12035749A1', 'La identificación debe tener exactamente 10 dígitos.'],
             'identificación con cuatro iguales' => ['identificacion', '0912222234', 'La identificación no puede tener cuatro dígitos iguales consecutivos.'],
@@ -101,28 +123,17 @@ class GestionUsuariosTest extends TestCase
     #[DataProvider('datosInvalidos')]
     public function test_aplica_las_reglas_de_negocio(string $campo, string $valor, string $mensaje): void
     {
-        $datos = $this->datosValidos([$campo => $valor]);
-        if ($campo === 'password') {
-            $datos['password_confirmation'] = $valor;
-        }
-
-        $this->comoUsuario($this->admin)->postJson(self::USUARIOS, $datos)
+        $this->comoUsuario($this->admin)->postJson(self::USUARIOS, $this->datosValidos([$campo => $valor]))
             ->assertUnprocessable()
             ->assertJsonPath('codigo', 'VALIDACION')
             ->assertJsonFragment([$campo => [$mensaje]]);
     }
 
-    public function test_los_campos_son_obligatorios_y_la_confirmacion_debe_coincidir(): void
+    public function test_los_campos_son_obligatorios(): void
     {
-        $this->comoUsuario($this->admin);
-
-        $this->postJson(self::USUARIOS, [])
+        $this->comoUsuario($this->admin)->postJson(self::USUARIOS, [])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['nombres', 'apellidos', 'identificacion', 'fecha_nacimiento', 'password'], 'errores');
-
-        $this->postJson(self::USUARIOS, $this->datosValidos(['password_confirmation' => 'Otra#Clave1']))
-            ->assertUnprocessable()
-            ->assertJsonPath('errores.password', ['La confirmación de contraseña no coincide.']);
+            ->assertJsonValidationErrors(['nombres', 'apellidos', 'identificacion', 'fecha_nacimiento'], 'errores');
     }
 
     public function test_la_identificacion_no_se_repite(): void
@@ -374,9 +385,14 @@ class GestionUsuariosTest extends TestCase
             'apellidos' => 'Piguave Loor',
             'identificacion' => '1203574901',
             'fecha_nacimiento' => '1990-05-14',
-            'password' => 'Usuario#2026',
-            'password_confirmation' => 'Usuario#2026',
         ], $cambios);
+    }
+
+    private function tokenDelEnlace(string $enlace): string
+    {
+        parse_str((string) parse_url($enlace, PHP_URL_QUERY), $parametros);
+
+        return $parametros['token'];
     }
 
     private function crearComun(string $nombres, string $apellidos, string $identificacion): Usuario

@@ -15,9 +15,6 @@ class CrearUsuarioRequest extends FormRequest
 
     public function rules(): array
     {
-        $reglas = ReglasUsuario::creacion();
-        $reglas['password'][] = 'confirmed';
-
-        return $reglas;
+        return ReglasUsuario::creacion();
     }
 }

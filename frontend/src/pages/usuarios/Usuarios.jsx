@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { LockOpen, LogOut, MoreHorizontal, Pencil, Plus, Search, Trash2, UserX } from 'lucide-react'
+import { Copy, LockOpen, LogOut, MoreHorizontal, Pencil, Plus, Search, Trash2, UserX } from 'lucide-react'
 import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { desbloquearUsuario, eliminarUsuario, listarUsuarios, revocarSesionDe } from '@/api/usuarios'
@@ -69,6 +69,7 @@ export function Usuarios() {
   const [formulario, setFormulario] = useState(null)
   const [guardando, setGuardando] = useState(false)
   const [confirmacion, setConfirmacion] = useState(null)
+  const [registro, setRegistro] = useState(null)
 
   const filtros = {
     buscar: parametros.get('buscar') ?? '',
@@ -149,14 +150,26 @@ export function Usuarios() {
     },
   })
 
-  function alGuardar(guardado) {
+  function alGuardar(guardado, _carga, enlaceRegistro) {
     const creado = formulario.modo === 'crear'
     toast.success(creado ? `Usuario creado: ${guardado.user_name}. Correo asignado: ${guardado.mail}` : 'Cambios guardados.')
+    if (creado) {
+      setRegistro({ usuario: guardado.user_name, enlace: enlaceRegistro })
+    }
     if (guardado.id === actual.id) {
       actualizarUsuario(guardado)
     }
     setFormulario(null)
     consultas.invalidateQueries({ queryKey: ['usuarios'] })
+  }
+
+  async function copiarEnlace() {
+    try {
+      await navigator.clipboard.writeText(registro.enlace)
+      toast.success('Enlace copiado.')
+    } catch {
+      toast.error('No se pudo copiar. Seleccione el enlace y cópielo.')
+    }
   }
 
   const hayFiltros = filtros.buscar || filtros.estado || filtros.rol
@@ -313,7 +326,7 @@ export function Usuarios() {
             <DialogTitle>{formulario?.modo === 'crear' ? 'Nuevo usuario' : 'Editar usuario'}</DialogTitle>
             <DialogDescription>
               {formulario?.modo === 'crear'
-                ? 'El correo se genera automáticamente con la inicial del nombre, el primer apellido y la inicial del segundo apellido.'
+                ? 'El usuario y el correo se generan automáticamente. Al crear la cuenta se genera un enlace para que el usuario defina su contraseña.'
                 : `Correo: ${formulario?.usuario?.mail ?? ''}`}
             </DialogDescription>
           </DialogHeader>
@@ -332,6 +345,34 @@ export function Usuarios() {
             </Button>
             <Button type="submit" form="formulario-usuario" disabled={guardando}>
               {formulario?.modo === 'crear' ? 'Crear usuario' : 'Guardar cambios'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={registro !== null} onOpenChange={(abierto) => !abierto && setRegistro(null)}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Enlace de registro</DialogTitle>
+            <DialogDescription>
+              Comparta este enlace con {registro?.usuario} para que defina su contraseña y complete su registro. Es de
+              un solo uso y tiene un tiempo de vigencia limitado.
+            </DialogDescription>
+          </DialogHeader>
+          <Input
+            readOnly
+            value={registro?.enlace ?? ''}
+            aria-label="Enlace de registro"
+            className="font-mono text-xs"
+            onFocus={(evento) => evento.target.select()}
+          />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRegistro(null)}>
+              Cerrar
+            </Button>
+            <Button onClick={copiarEnlace}>
+              <Copy aria-hidden="true" />
+              Copiar enlace
             </Button>
           </DialogFooter>
         </DialogContent>

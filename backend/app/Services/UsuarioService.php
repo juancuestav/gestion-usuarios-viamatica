@@ -12,6 +12,7 @@ use App\Models\Usuario;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Persona y usuario forman un agregado: se crean, editan y eliminan juntos,
@@ -81,10 +82,12 @@ class UsuarioService
 
     /**
      * El nombre de usuario y el correo se generan a partir de los nombres y apellidos.
-     * Solo los datos de demostración fijan user_name, para mantener las credenciales
-     * documentadas; la API y la carga masiva nunca lo envían.
+     * La contraseña la define el usuario con el enlace de registro; mientras tanto la
+     * cuenta queda con una contraseña aleatoria que nadie conoce. Solo los datos de
+     * demostración fijan user_name y password, para mantener las credenciales
+     * documentadas; la API y la carga masiva nunca los envían.
      *
-     * @param  array{nombres: string, apellidos: string, identificacion: string, fecha_nacimiento: string, password: string, user_name?: string}  $datos
+     * @param  array{nombres: string, apellidos: string, identificacion: string, fecha_nacimiento: string, user_name?: string, password?: string}  $datos
      */
     public function crear(array $datos, ?string $origen = null): Usuario
     {
@@ -96,7 +99,7 @@ class UsuarioService
             $usuario = Usuario::create([
                 'id_persona' => $persona->id_persona,
                 'user_name' => $datos['user_name'] ?? $this->nombresDeUsuario->generar($datos['nombres'], $datos['apellidos']),
-                'password' => $datos['password'],
+                'password' => $datos['password'] ?? Str::random(64),
                 'mail' => $this->correos->generar($datos['nombres'], $datos['apellidos']),
             ]);
 

@@ -59,6 +59,25 @@ class RecuperacionPasswordService
     }
 
     /**
+     * Enlace para que un usuario recién creado defina su contraseña. El token es de
+     * un solo uso y se consume en restablecer(), igual que el de recuperación.
+     */
+    public function enlaceDeRegistro(Usuario $usuario): string
+    {
+        $token = bin2hex(random_bytes(32));
+        $ahora = now();
+
+        TokenRecuperacion::create([
+            'id_usuario' => $usuario->id_usuario,
+            'token_hash' => hash('sha256', $token),
+            'fecha_solicitud' => $ahora,
+            'expira_en' => $ahora->copy()->addHours(config('seguridad.registro.horas_vigencia')),
+        ]);
+
+        return rtrim(config('seguridad.recuperacion.url_frontend'), '/').'/completar-registro?token='.$token;
+    }
+
+    /**
      * El token se consume con un único UPDATE condicional: si dos solicitudes usan el
      * mismo enlace a la vez, la base garantiza que solo una lo marque como usado.
      */
